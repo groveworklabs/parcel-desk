@@ -93,7 +93,7 @@ Each invariant keeps a guarantee in `docs/PRODUCT.md` true; the guarantee's numb
   - `make test` runs pytest, in strict mode, for the root project and for `app/`.
   - CI also runs `make build` (`uv build` of `app/`) and `make audit` (`pip-audit` of both lock files), with tests on Python 3.12 and 3.15.
   - The schema test, `contract/tests`, runs within `make test`. A consumer runs it against its pinned copy with only pytest and `jsonschema` installed: `python -m pytest <pinned copy>/contract/tests`. A new message, field or example needs no change to it, but every example must be listed in `contract/cases.json`.
-  - The fixture gate, `make fixture-gate`, arrives with sub-issue #14.
+  - The fixture gate, `make fixture-gate`, runs each nickname check against the exported base and against it with `fixtures/nickname/reference.patch` applied. Each must fail at the base and pass with the patch. `make test` runs the gate too, through `tests/test_fixture_gate.py`.
 
 ## 4. Git, Branch and Pull Request Workflow
 

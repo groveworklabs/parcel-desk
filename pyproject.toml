@@ -14,6 +14,8 @@ package = false
 strict = true
 junit_family = "xunit2"
 testpaths = ["tests", "contract/tests"]
+# The fixture gate and its runner, imported by tests/test_fixture_gate.py.
+pythonpath = ["fixtures/nickname"]
 
 [tool.ruff]
 src = ["app/src"]
