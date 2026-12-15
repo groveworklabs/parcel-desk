@@ -1,0 +1,28 @@
+{
+  "description": "Every example message, with the outcome a reader must give it. Paths are relative to this file. A reader must accept each accept case as written and with an unknown property added at any object level, and must deny each deny case.",
+  "cases": [
+    { "example": "messages/attempt_record/v1/examples/accept/finished.json", "outcome": "accept" },
+    { "example": "messages/attempt_record/v1/examples/accept/infrastructure-failure.json", "outcome": "accept" },
+    { "example": "messages/attempt_record/v1/examples/accept/timed-out.json", "outcome": "accept" },
+    { "example": "messages/attempt_record/v1/examples/accept/tool-budget-exhausted.json", "outcome": "accept" },
+    { "example": "messages/attempt_record/v1/examples/deny/unknown-stop-reason.json", "outcome": "deny" },
+    { "example": "messages/checker_response/v1/examples/accept/fail.json", "outcome": "accept" },
+    { "example": "messages/checker_response/v1/examples/accept/inconclusive.json", "outcome": "accept" },
+    { "example": "messages/checker_response/v1/examples/accept/missing.json", "outcome": "accept" },
+    { "example": "messages/checker_response/v1/examples/accept/pass.json", "outcome": "accept" },
+    { "example": "messages/checker_response/v1/examples/accept/stale.json", "outcome": "accept" },
+    { "example": "messages/checker_response/v1/examples/deny/unknown-verdict.json", "outcome": "deny" },
+    { "example": "messages/governance_case/v1/examples/accept/allow.json", "outcome": "accept" },
+    { "example": "messages/governance_case/v1/examples/accept/deny.json", "outcome": "accept" },
+    { "example": "messages/governance_case/v1/examples/accept/review.json", "outcome": "accept" },
+    { "example": "messages/governance_case/v1/examples/deny/unknown-decision.json", "outcome": "deny" },
+    { "example": "messages/preview_listing/v1/examples/accept/duplicate.json", "outcome": "accept" },
+    { "example": "messages/preview_listing/v1/examples/accept/empty.json", "outcome": "accept" },
+    { "example": "messages/preview_listing/v1/examples/accept/one-preview.json", "outcome": "accept" },
+    { "example": "messages/preview_request/v1/examples/accept/answer-allow.json", "outcome": "accept" },
+    { "example": "messages/preview_request/v1/examples/accept/answer-deny.json", "outcome": "accept" },
+    { "example": "messages/preview_request/v1/examples/accept/answer-review.json", "outcome": "accept" },
+    { "example": "messages/preview_request/v1/examples/accept/request.json", "outcome": "accept" },
+    { "example": "messages/preview_request/v1/examples/deny/unknown-decision.json", "outcome": "deny" }
+  ]
+}

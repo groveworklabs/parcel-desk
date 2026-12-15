@@ -155,9 +155,8 @@ The repository is two uv projects: the root, for the contract and fixture toolin
 
 The `CI` workflow runs `make lint`, `make test` on Python 3.12 and 3.15, `make build` and `make audit` on every pull request and on `main`. It also runs `make test` on Ubuntu 22.04's SQLite 3.37.2, the oldest SQLite the application accepts. To test on 3.12 locally, run `UV_PYTHON=3.12 make test`.
 
-Two more commands arrive with their sub-issues:
+**The schema test,** `contract/tests`, runs within `make test`. Consumers run it against their pinned copy with only pytest and `jsonschema` installed: `python -m pytest <pinned copy>/contract/tests`. It applies the seven checks of ADR-0001 to every schema and example. List each new example in `contract/cases.json`, under the outcome its folder names, or the test fails.
 
-- **The schema test** (#11), which consumers run against their pinned copy with only pytest and `jsonschema` installed: `python -m pytest <pinned copy>/contract/tests`.
-- **The fixture gate** (#14): `make fixture-gate`.
+**The fixture gate,** `make fixture-gate`, arrives with #14.
 
 The application's only setting is its database file path, `PARCEL_DESK_DB`; `app/.env.example` shows it. Never commit a real `.env` file.
