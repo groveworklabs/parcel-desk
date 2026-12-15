@@ -55,7 +55,7 @@ A pull request from such a branch closes no issue.
 - `chore/2-scaffold-repository-and-ci`: the scaffold sub-issue
 - `feat/3-store-locations-and-orders`: the sub-issue "Store locations and orders in SQLite"
 - `test/14-reference-patch-and-fixture-gate`: the sub-issue "Add the reference patch and the fixture gate"
-- `fix/28-refuse-a-return-after-the-window`: a later bug fix with its own sub-issue
+- `fix/29-refuse-a-return-after-the-window`: a later bug fix with its own sub-issue
 - `docs/clarify-conformance-instructions`: a documentation change with no sub-issue; its pull request closes no issue
 - `release/16-release-v0.1.0`: the release sub-issue "Release v0.1.0 with its conformance instructions"
 
