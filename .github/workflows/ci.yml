@@ -50,6 +50,36 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: make test
 
+  # uv's own Pythons bundle a recent SQLite; setup-python's builds on Ubuntu
+  # 22.04 use the system's SQLite 3.37.2, the oldest the application accepts.
+  test-minimum-sqlite:
+    name: Test (Python 3.12, SQLite 3.37)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.7"
+      - name: Fail unless the tests will run on SQLite 3.37
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: >-
+          uv run --directory app python -c
+          'import sqlite3, sys; print(sqlite3.sqlite_version);
+          sys.exit(not sqlite3.sqlite_version.startswith("3.37."))'
+      - run: make test
+        env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+
   build:
     name: Build
     runs-on: ubuntu-latest
