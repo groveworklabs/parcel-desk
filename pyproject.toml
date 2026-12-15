@@ -24,7 +24,7 @@ select = ["E", "F", "W", "I", "B", "UP", "DTZ"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["app/src", "app/tests", "tests", "contract/tests"]
+files = ["app/src", "app/tests", "tests", "contract/tests", "fixtures"]
 mypy_path = ["app/src"]
 
 [dependency-groups]
