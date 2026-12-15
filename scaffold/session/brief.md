@@ -201,3 +201,13 @@ Each of the three remaining projects has an independent demo and its own sample 
 
 Open, for you to settle through the playbook: the storage engine, the repository layout (the checkout an agent edits must contain only the application), the JUnit XML flavor, and week estimates. The brief states no license, so ask the owner.
 ````
+
+## Questions and answers
+
+Asked one at a time in Stage 1. The brief and the owner's decisions answer everything else that changes the product or the stack; the remaining details are stated as assumptions in the playback.
+
+1. **License.** The brief states no license, and nothing in the owner's planning folder names one. Asked: which license should parcel-desk use? MIT was recommended, with Apache-2.0 as the alternative.
+
+   The owner's answer, verbatim:
+
+   > MIT
