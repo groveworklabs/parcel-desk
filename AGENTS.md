@@ -90,7 +90,7 @@ Each invariant keeps a guarantee in `docs/PRODUCT.md` true; the guarantee's numb
 - **Contract changes:** every pull request that changes anything under `contract/` adds a `CHANGELOG.md` entry naming each affected message and marker.
 - **Verification before pushing:** run `make setup` once, then `make lint` and `make test`; both must pass. `CONTRIBUTING.md` section 7 lists every target.
   - `make lint` checks both lock files with `uv lock --check`, then runs `ruff format --check`, `ruff check` and `mypy` in strict mode.
-  - `make test` runs pytest, in strict mode, for the root project and for `app/`.
+  - `make test` runs pytest, in strict mode, for the root project and for `app/`. The root tests include the export check, which reads `git archive HEAD:app`: commit an application change before relying on it. The export must hold no contract or fixture file, and must install from its own lock file and pass its own tests.
   - CI also runs `make build` (`uv build` of `app/`) and `make audit` (`pip-audit` of both lock files), with tests on Python 3.12 and 3.15.
   - The schema test, `contract/tests`, runs within `make test`. A consumer runs it against its pinned copy with only pytest and `jsonschema` installed: `python -m pytest <pinned copy>/contract/tests`. A new message, field or example needs no change to it, but every example must be listed in `contract/cases.json`.
   - The fixture gate, `make fixture-gate`, runs each nickname check against the exported base and against it with `fixtures/nickname/reference.patch` applied. Each must fail at the base and pass with the patch. `make test` runs the gate too, through `tests/test_fixture_gate.py`.
