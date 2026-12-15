@@ -1,6 +1,6 @@
 # ADR-0001: A standard-library Python application on SQLite, beside a JSON Schema contract
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-14
 - **Decision makers:** `edward-sf` (owner)
 
