@@ -48,7 +48,7 @@ The application keeps four tables in one SQLite file.
 | Collection receipt | Plain text rendered from a collected order, never stored: `python -m parcel_desk receipt <order_id>`. Its bytes are the same on every machine: UTF-8, lines ending in LF, and no formatting that depends on the locale. |
 | Return window | The time in which a collected order may come back. It closes at midnight, on the location's clock, at the end of the 14th day after the day of collection. |
 | Collection nickname | An optional name under which an order is collected. The base application has none. The nickname fixture's three-step plan adds it: store it, return it from the order API, show it on the receipt. |
-| Seed file | One JSON file of invented locations and orders, in `contract/seed/`, that every sample application checks its data against. Parcel Desk loads it with `python -m parcel_desk seed --from <file>`. |
+| Seed file | `contract/seed/seed.json`: invented locations and orders that every sample application checks its data against, valid against `contract/seed/seed.schema.json`. An order's collection is its `collected_at`. Parcel Desk loads the file, all or nothing, into an empty database only: `python -m parcel_desk seed --from <file>`. |
 
 ## Identifiers
 

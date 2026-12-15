@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Parcel Desk seed",
+  "description": "Invented pickup locations and orders that every sample application checks its data against. Field names are the application's database names; contract/glossary.md defines each one. Readers ignore fields they do not know.",
+  "type": "object",
+  "required": ["locations", "orders"],
+  "properties": {
+    "locations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/location" }
+    },
+    "orders": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/order" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "utc_time": {
+      "description": "RFC 3339 in UTC, to the second, ending in Z. Checked by pattern, never by format.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "location": {
+      "type": "object",
+      "required": ["location_id", "name", "time_zone"],
+      "properties": {
+        "location_id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "time_zone": { "type": "string", "minLength": 1 }
+      }
+    },
+    "order": {
+      "type": "object",
+      "required": ["order_id", "location_id", "status", "placed_at"],
+      "properties": {
+        "order_id": { "$ref": "#/$defs/id" },
+        "location_id": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["placed", "ready"] },
+        "placed_at": { "$ref": "#/$defs/utc_time" },
+        "ready_at": { "$ref": "#/$defs/utc_time" },
+        "collected_at": { "$ref": "#/$defs/utc_time" }
+      },
+      "dependentRequired": { "collected_at": ["ready_at"] },
+      "if": { "properties": { "status": { "const": "ready" } } },
+      "then": { "required": ["ready_at"] },
+      "else": { "not": { "required": ["ready_at"] } }
+    }
+  }
+}
