@@ -16,6 +16,7 @@ from contract_checks import (
     cases_problems,
     coverage_problems,
     deny_problems,
+    entries,
     load,
     pattern_problems,
     schema_problems,
@@ -110,6 +111,22 @@ def test_each_checker_patch_digest_recomputes_from_its_patch(example: Path) -> N
     digest = hashlib.sha256(document["patch"].encode("utf-8")).hexdigest()
 
     assert document["patch_digest"] == f"sha256:{digest}"
+
+
+def test_every_patch_digest_is_the_digest_of_a_patch_held_here() -> None:
+    held = {
+        "sha256:" + hashlib.sha256(load(path)["patch"].encode("utf-8")).hexdigest()
+        for path in CONTRACT.glob("messages/checker_response/v*/examples/*/*.json")
+    }
+    digests = {
+        name(path): value
+        for path in CONTRACT.glob("messages/*/v*/examples/*/*.json")
+        for field, value in entries(load(path))
+        if field[-1] == "patch_digest"
+    }
+
+    assert held
+    assert {example: d for example, d in digests.items() if d not in held} == {}
 
 
 def test_the_application_is_never_imported() -> None:
