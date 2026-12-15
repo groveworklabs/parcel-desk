@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Attempt record, version 1",
+  "description": "One physical attempt at a task, as the harness that ran it reports it. Twinseed decides this shape and grades the attempt itself. Readers ignore properties they do not know. Only the stop reason infrastructure_failure excuses an attempt from scoring: any other stop reason, recognised or not, counts as an attempt at the task. contract/glossary.md defines each field.",
+  "type": "object",
+  "required": [
+    "message",
+    "run_id",
+    "task_id",
+    "stop_reason",
+    "started_at",
+    "ended_at",
+    "tool_events"
+  ],
+  "properties": {
+    "message": {
+      "description": "The version marker.",
+      "const": "attempt_record/v1"
+    },
+    "run_id": {
+      "description": "This physical attempt.",
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": { "type": "string", "minLength": 1 },
+    "stop_reason": {
+      "description": "Only infrastructure_failure excuses the attempt from scoring.",
+      "enum": ["finished", "tool_budget_exhausted", "timed_out", "infrastructure_failure"]
+    },
+    "started_at": { "$ref": "#/$defs/utc_time" },
+    "ended_at": { "$ref": "#/$defs/utc_time" },
+    "tool_events": {
+      "description": "The attempt's tool calls, in the order they were made.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/tool_event" }
+    },
+    "patch_digest": {
+      "description": "Present when the attempt produced a patch.",
+      "$ref": "#/$defs/digest"
+    },
+    "supersedes": {
+      "description": "The run ID of the infrastructure-failed attempt this one retries.",
+      "type": "string",
+      "minLength": 1
+    },
+    "input_tokens": {
+      "description": "Model input tokens. Absent means unavailable, never zero.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "output_tokens": {
+      "description": "Model output tokens. Absent means unavailable, never zero.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "harness": {
+      "description": "What ran the attempt. Absent when no workflow harness ran it.",
+      "$ref": "#/$defs/harness"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "utc_time": {
+      "description": "RFC 3339 in UTC, to the second, ending in Z. Checked by pattern, never by format.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "tool_event": {
+      "type": "object",
+      "required": ["tool", "at"],
+      "properties": {
+        "tool": { "type": "string", "minLength": 1 },
+        "at": { "$ref": "#/$defs/utc_time" },
+        "operation_id": {
+          "description": "The operation the call requested, such as a preview.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "harness": {
+      "type": "object",
+      "required": ["revision", "failed_check_setting"],
+      "properties": {
+        "revision": {
+          "description": "The revision of the workflow harness that ran.",
+          "type": "string",
+          "minLength": 1
+        },
+        "failed_check_setting": {
+          "description": "The named, versioned setting for reporting a failed check to the agent.",
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "description": "The model's identifier. Absent when no model ran, as with a scripted planner.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

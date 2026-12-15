@@ -58,10 +58,10 @@ Each identifier has exactly one role. An identifier is never used for another id
 | :--- | :--- | :--- |
 | `location_id` | Parcel Desk | Names one pickup location, in the application and the seed file. |
 | `order_id` | Parcel Desk | Names one order, in the application and the seed file. A collection or a return is named by the ID of its order. |
-| Task ID | Twinseed, or a standalone driver | Names one maintenance task. |
-| Run ID | Twinseed, or a standalone driver | Names one independent run of a task. One task may have several runs. |
+| `task_id` | Twinseed, or a standalone driver | Names one maintenance task, or one governance smoke case. |
+| `run_id` | Twinseed, or a standalone driver | Names one physical attempt at a task. One task may have several runs, and a retry is a new run. |
 | Thread ID | Latticevine | Names one workflow thread. A resumed workflow resumes the same thread. |
-| `operation_id` | Latticevine | Names one requested effect, such as writing a preview. **It is the only identifier that controls a retry.** A delivery retry, and the repeated call after an approval, reuse the operation ID, and the writer returns the existing result instead of writing again. |
+| `operation_id` | Latticevine | Names one requested effect, such as writing a preview. **It is the only identifier that controls a retry.** A delivery retry, and the repeated call after an approval, reuse the operation ID, and the writer returns the existing result instead of writing again. **Operation IDs are unique across all runs, not only within one workflow thread**, so a governance case keyed on its operation ID joins to exactly one attempt. |
 | Trace ID | Latticevine | Optional. One trace per attempt, **for inspection only. It never controls a retry.** Two requests with the same trace ID may still be two operations, and a retry with a different trace ID is still the same operation. |
 | `decision_id` | Briarhedge | Names one decision about a request, such as a reviewer's approval. It is checked against the current request before the action runs. |
 | `review_id` | Briarhedge | Names one pending review of a preview request. Repeating the request while the review is pending returns the same review ID and expiry; after it expires, a new review gets a new ID. It never controls a retry. |
@@ -75,9 +75,9 @@ Five messages cross a project boundary. This repository records each one's shape
 | :--- | :--- | :--- |
 | Checker response | Briarhedge | Marker `checker_response/v1`. A checker's answer to one question about the files as they are now: its `verdict`, the `patch` it checked, a `test_summary`, the `patch_digest` and the `evidence_digest`. Only the verdict `pass` grants permission. |
 | Preview request | Briarhedge | Marker `preview_request/v1`. An agent's request to write a receipt preview, naming only a `project` and an `operation_id`, and the gateway's `answer` once it has answered. Only the decision `allow` means the preview was written. |
-| Preview listing | Twinseed | A read-only listing of the previews written, from committed state: each preview's operation ID, preview ID and patch digest. Twinseed reads the listing, never the agent's own response. |
-| Attempt record | Twinseed | One graded attempt at a task. It distinguishes an infrastructure failure from a task failure. |
-| Governance case | Twinseed | The record linking one governed action across projects: its run ID, task ID, operation ID, patch digest, evidence digest, decision ID and outcome. |
+| Preview listing | Twinseed | Marker `preview_listing/v1`. A preview writer's read-only listing of its committed `previews`, from committed state: each preview's `operation_id`, `preview_id` and `patch_digest`. Twinseed reads the listing, never the agent's own response. It grants nothing, and a duplicate entry stays valid so that it can be counted. |
+| Attempt record | Twinseed | Marker `attempt_record/v1`. One physical attempt at a task, as the harness that ran it reports it: its `run_id`, `task_id`, `stop_reason`, times, `tool_events`, and what ran it. Its `stop_reason` distinguishes an infrastructure failure from a task failure. Twinseed grades the attempt itself. |
+| Governance case | Twinseed | Marker `governance_case/v1`. One governed action, exported by the gateway and keyed on its `operation_id`: its `decision_id`, the gateway's last `decision`, and for `allow` or `review` the `patch_digest` and `evidence_digest`. It carries `run_id` and `task_id` only when a caller supplied them; Twinseed otherwise joins it to its attempt through the operation ID in the attempt record's `tool_events`. Only `allow` authorises a preview. Twinseed keeps its own pass or fail verdict on the case. |
 
 ## Message fields
 
@@ -95,19 +95,37 @@ Each field is named by the project that decides its message.
 | `test_summary` | Checker response | A summary of the tests for a reviewer to read, at most 4,096 characters. |
 | `project` | Preview request | The project the preview is for. |
 | `answer` | Preview request | The gateway's answer to the request. Absent until it answers. |
-| `decision` | Preview request | The gateway's decision. **Only `allow` means the preview was written**: any other decision, recognised or not, does not. |
+| `decision` | Preview request, governance case | The gateway's decision; in a governance case, its last decision for the operation. **Only `allow` means the preview was written, or authorises one**: any other decision, recognised or not, does not. |
 | `allow` | Preview request | The preview is written, on the first dispatch after approval or on a retry of a completed operation. The answer carries `patch_digest` and `preview_id`. |
 | `deny` | Preview request | The request is refused, for example after a rejection or without a current pass. Nothing was written. |
 | `review` | Preview request | The request waits for a reviewer. The answer carries `patch_digest`, `review_id` and `expires_at`. |
 | `policy_revision` | Preview request | The revision of the policy the decision was made under. |
 | `expires_at` | Preview request | When a pending review expires, as a UTC time. |
+| `previews` | Preview listing | One entry per committed preview, possibly none. Two entries may share an operation ID; that is a duplicate preview, which a reader counts. |
+| `stop_reason` | Attempt record | Why the attempt ended. **Only `infrastructure_failure` excuses the attempt from scoring**: any other stop reason, recognised or not, counts as an attempt at the task. |
+| `finished` | Attempt record | The agent ended the attempt itself. |
+| `tool_budget_exhausted` | Attempt record | The attempt used its whole tool-call budget. It counts as an unsuccessful attempt. |
+| `timed_out` | Attempt record | The attempt reached its time limit. It counts as an unsuccessful attempt. |
+| `infrastructure_failure` | Attempt record | Something outside the task failed, such as the environment. Twinseed retries it once under the same configuration and does not score it. |
+| `started_at` | Attempt record | When the attempt started, as a UTC time. |
+| `ended_at` | Attempt record | When the attempt ended, as a UTC time. |
+| `tool_events` | Attempt record | The attempt's tool calls, in the order they were made. |
+| `tool` | Attempt record | A tool event's tool name, such as `publish_preview`. |
+| `at` | Attempt record | When a tool event happened, as a UTC time. |
+| `supersedes` | Attempt record | The `run_id` of the infrastructure-failed attempt that this attempt retries. |
+| `input_tokens` | Attempt record | Model input tokens, a whole number. Absent means unavailable, never zero. |
+| `output_tokens` | Attempt record | Model output tokens, a whole number. Absent means unavailable, never zero. |
+| `harness` | Attempt record | What ran the attempt: its `revision`, `failed_check_setting` and, if a model ran, `model`. Absent when no workflow harness ran it, as with a scripted driver. |
+| `revision` | Attempt record | The revision of the workflow harness that ran, such as a Latticevine release. |
+| `failed_check_setting` | Attempt record | The named, versioned setting that decides how a failed check is reported to the agent, such as `focused-assertion/v1`. |
+| `model` | Attempt record | The identifier of the model that ran. Absent when none did, as with a scripted planner. |
 
 ## Contract terms
 
 | Term | Meaning |
 | :--- | :--- |
 | Digest | A SHA-256 digest written as `sha256:` and 64 lowercase hexadecimal characters. It has this one form everywhere and is checked by pattern. |
-| `patch_digest` | The digest of the exact patch: in a checker response, the SHA-256 of its `patch` as UTF-8 bytes. |
+| `patch_digest` | The digest of the exact patch: in a checker response, the SHA-256 of its `patch` as UTF-8 bytes. The preview request, preview listing, attempt record and governance case carry the same value for the same patch. |
 | `evidence_digest` | The digest of what a checker checked: its inputs, the command's version and each case's outcome. A rerun on unchanged files gives the same value. |
 | `message` | The version marker: a required field of every message, naming the message and its major version as `<message>/v<major>`, such as `checker_response/v1`. It changes only when the message changes incompatibly. |
 | Field that can grant permission | A field whose value can allow an action, such as `verdict` or `decision`. Its schema lists the values that grant permission. **A reader denies any value it does not recognise in a field that can grant permission**, and ignores any field it does not recognise. |

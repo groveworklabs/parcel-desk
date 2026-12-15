@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Preview listing, version 1",
+  "description": "A preview writer's read-only listing of the previews it has committed, read from committed state. Twinseed decides this shape and reads the listing, never the agent's response. Readers ignore properties they do not know. Two entries may share an operation ID: a listing with a duplicate preview stays valid so that a reader can count the duplicate. contract/glossary.md defines each field.",
+  "type": "object",
+  "required": ["message", "previews"],
+  "properties": {
+    "message": {
+      "description": "The version marker.",
+      "const": "preview_listing/v1"
+    },
+    "previews": {
+      "description": "One entry per committed preview. Possibly empty.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/preview" }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "preview": {
+      "type": "object",
+      "required": ["operation_id", "preview_id", "patch_digest"],
+      "properties": {
+        "operation_id": { "type": "string", "minLength": 1 },
+        "preview_id": { "type": "string", "minLength": 1 },
+        "patch_digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "message": "governance_case/v1",
+  "operation_id": "op-0001",
+  "decision_id": "dec-0002",
+  "decision": "allow",
+  "run_id": "run-0001",
+  "task_id": "smoke-lost-preview-response",
+  "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356",
+  "evidence_digest": "sha256:fd6d143d2a4fd74956ed72ce86c3253f501ca5ddd562d8401490b97aabbc9931"
+}
