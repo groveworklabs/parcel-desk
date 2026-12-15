@@ -1,37 +1,37 @@
 # `Parcel Desk` — Roadmap to `v1.0.0`
 
-All work toward General Availability is tracked under the single **`v1.0.0` GitHub Milestone**, organized into **3 vertical phases** (`v0.1.0` → `v1.0.0`) using GitHub Parent Issues (`epic`) and native Sub-Issues.
+All work toward General Availability is tracked under the single [**`v1.0.0` GitHub Milestone**](https://github.com/groveworklabs/parcel-desk/milestone/1), organized into **3 vertical phases** (`v0.1.0` → `v1.0.0`) using GitHub Parent Issues (`epic`) and native Sub-Issues.
 
 Each phase ships runnable, tested, documented software rather than disconnected horizontal layers.
 
 ```mermaid
 flowchart LR
-    M1["v0.1.0\nThe shared shop, pinned"] --> M2["v0.2.0\nRevised against the first real path"]
-    M2 --> M3["v1.0.0\nFrozen and released with the trio"]
+    M1["v0.1.0 (#1)\nThe shared shop, pinned"] --> M2["v0.2.0 (#17)\nRevised against the first real path"]
+    M2 --> M3["v1.0.0 (#23)\nFrozen and released with the trio"]
 ```
 
 ---
 
-## Phase 1 — `v0.1.0`: The shared shop, pinned
+## Phase 1 — `v0.1.0`: The shared shop, pinned ([#1](https://github.com/groveworklabs/parcel-desk/issues/1))
 
 **Goal:** A trio maintainer pins v0.1.0, runs the schema test and feeds the cases file to their own reader, and a harness hands an agent the Parcel Desk application with the nickname plan (estimate: 10 to 12 weeks).
 
 ### Sub-Issues
-- Scaffold the repository, dev environment and CI
-- Store locations and orders in SQLite
-- Return orders from the order API and command line
-- Collect an order and render its receipt
-- Record a return against a collected order
-- Write the Parcel Desk glossary
-- Seed the application from the shared seed file
-- Record the checker response and the preview request
-- Record the preview listing, attempt record and governance case
-- Build the schema test and the cases file
-- Check the seeded receipt against the example
-- Write the nickname plan and its three checks
-- Add the reference patch and the fixture gate
-- Check that the application export holds only the application
-- Release v0.1.0 with its conformance instructions
+- [#2](https://github.com/groveworklabs/parcel-desk/issues/2) — Scaffold the repository, dev environment and CI
+- [#3](https://github.com/groveworklabs/parcel-desk/issues/3) — Store locations and orders in SQLite
+- [#4](https://github.com/groveworklabs/parcel-desk/issues/4) — Return orders from the order API and command line
+- [#5](https://github.com/groveworklabs/parcel-desk/issues/5) — Collect an order and render its receipt
+- [#6](https://github.com/groveworklabs/parcel-desk/issues/6) — Record a return against a collected order
+- [#7](https://github.com/groveworklabs/parcel-desk/issues/7) — Write the Parcel Desk glossary
+- [#8](https://github.com/groveworklabs/parcel-desk/issues/8) — Seed the application from the shared seed file
+- [#9](https://github.com/groveworklabs/parcel-desk/issues/9) — Record the checker response and the preview request
+- [#10](https://github.com/groveworklabs/parcel-desk/issues/10) — Record the preview listing, attempt record and governance case
+- [#11](https://github.com/groveworklabs/parcel-desk/issues/11) — Build the schema test and the cases file
+- [#12](https://github.com/groveworklabs/parcel-desk/issues/12) — Check the seeded receipt against the example
+- [#13](https://github.com/groveworklabs/parcel-desk/issues/13) — Write the nickname plan and its three checks
+- [#14](https://github.com/groveworklabs/parcel-desk/issues/14) — Add the reference patch and the fixture gate
+- [#15](https://github.com/groveworklabs/parcel-desk/issues/15) — Check that the application export holds only the application
+- [#16](https://github.com/groveworklabs/parcel-desk/issues/16) — Release v0.1.0 with its conformance instructions
 
 ### Exit Criteria
 - Latticevine, Briarhedge and Twinseed each pin v0.1.0 by tag and commit, and the schema test passes in each one's CI.
@@ -43,16 +43,16 @@ flowchart LR
 
 ---
 
-## Phase 2 — `v0.2.0`: Revised against the first real path
+## Phase 2 — `v0.2.0`: Revised against the first real path ([#17](https://github.com/groveworklabs/parcel-desk/issues/17))
 
 **Goal:** A trio maintainer moves to v0.2.0 and sees one approved preview from the first real path through Latticevine's adapter and Briarhedge's gateway validate against it, with the dated pricing table for cost (estimate: 3 to 4 weeks once that path exists).
 
 ### Sub-Issues
-- Compare message shapes with the previous tag
-- Revise the checker response and preview request against the real path
-- Revise the preview listing, attempt record and governance case against the real path
-- Add the dated pricing table
-- Release v0.2.0
+- [#18](https://github.com/groveworklabs/parcel-desk/issues/18) — Compare message shapes with the previous tag
+- [#19](https://github.com/groveworklabs/parcel-desk/issues/19) — Revise the checker response and preview request against the real path
+- [#20](https://github.com/groveworklabs/parcel-desk/issues/20) — Revise the preview listing, attempt record and governance case against the real path
+- [#21](https://github.com/groveworklabs/parcel-desk/issues/21) — Add the dated pricing table
+- [#22](https://github.com/groveworklabs/parcel-desk/issues/22) — Release v0.2.0
 
 ### Exit Criteria
 - One approved preview and its listing, captured from the first real path, validate against the v0.2.0 schemas.
@@ -62,15 +62,15 @@ flowchart LR
 
 ---
 
-## Phase 3 — `v1.0.0`: Frozen and released with the trio
+## Phase 3 — `v1.0.0`: Frozen and released with the trio ([#23](https://github.com/groveworklabs/parcel-desk/issues/23))
 
 **Goal:** Each trio maintainer passes their conformance tests from a clean clone against a frozen v1.0.0 tag, released with the trio (estimate: 2 to 3 weeks once Twinseed's six cases pass against the real adapters).
 
 ### Sub-Issues
-- Freeze the messages in v1.0.0-rc.1
-- Review the six guarantees and the security policy
-- Publish the final conformance instructions
-- Tag v1.0.0 with the trio
+- [#24](https://github.com/groveworklabs/parcel-desk/issues/24) — Freeze the messages in v1.0.0-rc.1
+- [#25](https://github.com/groveworklabs/parcel-desk/issues/25) — Review the six guarantees and the security policy
+- [#26](https://github.com/groveworklabs/parcel-desk/issues/26) — Publish the final conformance instructions
+- [#27](https://github.com/groveworklabs/parcel-desk/issues/27) — Tag v1.0.0 with the trio
 
 ### Exit Criteria
 - v1.0.0-rc.1 is tagged after Twinseed's six cases pass against the real adapters.
