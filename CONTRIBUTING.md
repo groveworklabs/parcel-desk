@@ -50,7 +50,14 @@ A pull request from such a branch closes no issue.
 
 > Automated dependency bots (`dependabot/*`, `renovate/*`) are automatically exempted by CI.
 
-<!-- scaffold:write documents.md#contributing-branch-examples -->
+**Examples:**
+
+- `chore/2-scaffold-repository-and-ci`: the scaffold sub-issue
+- `feat/3-store-locations-and-orders`: the sub-issue "Store locations and orders in SQLite"
+- `test/14-reference-patch-and-fixture-gate`: the sub-issue "Add the reference patch and the fixture gate"
+- `fix/28-refuse-a-return-after-the-window`: a later bug fix with its own sub-issue
+- `docs/clarify-conformance-instructions`: a documentation change with no sub-issue; its pull request closes no issue
+- `release/16-release-v0.1.0`: the release sub-issue "Release v0.1.0 with its conformance instructions"
 
 ---
 
@@ -67,7 +74,14 @@ Use `!` before `:` (e.g., `feat(api)!: ...`) for breaking changes.
 
 > **Enforced automatically:** The `PR Conventions` GitHub Actions workflow validates both the branch name and PR title on every pull request.
 
-<!-- scaffold:write documents.md#contributing-title-examples -->
+**Examples:**
+
+- `feat(app): store locations and orders in SQLite`
+- `feat(messages): add the schema test and the cases file`
+- `fix(fixture): count an import error at the base as an error, not a failure`
+- `docs: add the product specification and the roadmap to v1.0.0`
+- `ci(devops): run the fixture gate on every pull request`
+- `feat(messages)!: move the checker response to marker v2`
 
 ---
 
@@ -91,7 +105,17 @@ Before requesting review or merging a PR, verify:
 2. PR links its one sub-issue with `Closes #N`, or `Refs #N` if a later PR will complete it.
 3. Tests cover both happy paths and failure/edge cases, and pass.
 
-<!-- scaffold:write documents.md#contributing-invariants -->
+4. **Parcel Desk invariants** (when the change touches `app/`, `contract/` or `fixtures/`):
+   - No released example is changed or deleted. Under each marker, no field is removed, renamed, retyped or made required and no listed value is removed; otherwise the change brings a new marker (`AGENTS.md` invariant 1).
+   - Each new field or listed value appears in an accepted example (invariant 2).
+   - No published schema restricts unknown properties (invariant 3).
+   - Each field that can grant permission lists the values that grant it and has a deny example with an `x-unknown-` value (invariant 4).
+   - Digests and timestamps are checked by pattern, never by `format`, and every digest of bytes held here still recomputes (invariant 5).
+   - Each nickname check tests only what its plan step states, and the fixture gate is no weaker (invariant 6).
+   - Nothing from `contract/` or `fixtures/` is under `app/`, and the export of `app/` installs and passes its tests on its own (invariant 7).
+   - Receipt output stays deterministic: zones from the pinned `tzdata`, times in UTC, no locale formatting, explicit `ORDER BY`, UTF-8 with LF (invariant 8).
+   - Every added name, order and location is invented (invariant 9).
+   - A changed message keeps its meaning under its marker, names its deciding project's approval, and has a `CHANGELOG.md` entry.
 
 ---
 
@@ -103,4 +127,13 @@ Before requesting review or merging a PR, verify:
 - `v1.0.0-rc.1`: Feature-complete release candidate for final testing and sign-off.
 - `v1.0.0`: General Availability release with the backwards-compatibility guarantees below.
 
-<!-- scaffold:write documents.md#contributing-compatibility -->
+From `v1.0.0`, within each major version:
+
+- **Messages:** each of the five messages keeps its marker's shape and meaning. No field is removed, renamed, retyped or made required, and no listed value is removed. New optional fields and new listed values arrive only in minor releases.
+- **Cases file and schema test:** `contract/cases.json` keeps its format, and the documented schema-test command keeps working against a pinned copy.
+- **Seed and glossary:** seed entries keep their identifiers and fields, and glossary terms keep their meaning.
+- **Pricing table:** keeps its shape under the same rules as the messages.
+- **Application interfaces:** the order API's JSON output, the command line's commands and options, and the receipt for the seeded order keep their shape. Briarhedge's checker and Twinseed's tasks rely on them.
+- **Export and fixture:** `git archive <tag>:app` stays the way to get an agent's checkout. The nickname checks keep their names and their reports of one JUnit test case each.
+
+A change that breaks any of these waits for the next major version and is marked with `!` in its pull request title.

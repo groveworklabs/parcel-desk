@@ -20,4 +20,14 @@ Closes #
 - [ ] Verified locally
 
 ## Project Invariants (check all that apply)
-<!-- scaffold:write documents.md#pr-template-invariants -->
+- [ ] No released example changed; no field removed, renamed, retyped or made required under a marker (invariant 1)
+- [ ] Every new field and listed value appears in an accepted example (invariant 2)
+- [ ] Published schemas still accept unknown properties (invariant 3)
+- [ ] Fields that can grant permission list their granting values and have an `x-unknown-` deny example (invariant 4)
+- [ ] Digests and timestamps checked by pattern; digests still recompute (invariant 5)
+- [ ] Each nickname check tests only its step; the fixture gate is no weaker (invariant 6)
+- [ ] Nothing from `contract/` or `fixtures/` under `app/`; the export stands alone (invariant 7)
+- [ ] Receipt output still deterministic (invariant 8)
+- [ ] No message's meaning changed under its marker; deciding project's approval named; `CHANGELOG.md` updated
+- [ ] No secrets or real personal data in code, fixtures or logs (invariant 9)
+- [ ] N/A (docs or chore only)
