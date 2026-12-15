@@ -19,14 +19,14 @@ The same failures appear in comparable projects. The following are drawn from th
 - **RealWorld:** three copies of one API spec (the README, an OpenAPI file and a test collection) disagreed about the registration endpoint after one of them changed. [realworld#626](https://github.com/realworld-apps/realworld/issues/626)
 - **RealWorld:** implementations copy the shared tests by hand, and "once the API spec evolves, there's really no way for me as an implementation maintainer to find out". [realworld#905](https://github.com/realworld-apps/realworld/issues/905)
 - **RealWorld:** a shared test rejected valid data, in this case RFC 3339 timestamps with a `+00:00` offset. [realworld#832](https://github.com/realworld-apps/realworld/issues/832)
-- **SWE-bench:** in the SWE-bench Verified review, 61.1% of sampled tasks had tests that "may unfairly mark valid solutions as incorrect". [Introducing SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/)
+- **SWE-bench:** in the SWE-bench Verified review, 61.1% of the samples annotated were flagged for unit tests that "may unfairly mark valid solutions as incorrect". [Introducing SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/)
 
 ## Users
 
 Each user needs one or two things from Parcel Desk.
 
 - **Coding agents** edit the application inside a Latticevine workflow or a Twinseed attempt. They need a checkout that holds only the application, small enough to understand, with tests that check what the task states and nothing it does not.
-- **Project maintainers** of Latticevine, Briarhedge and Twinseed pin a tag. They need one command that tells them, in their own CI, whether their pinned copy is consistent, and a change log that names each message a release changes, before they move their pin.
+- **Project maintainers** of Latticevine, Briarhedge and Twinseed pin a tag. They need to verify their own conformance in their own CI: one command that checks their pinned copy, and a list of cases their own reader must accept or deny. They also need a change log that names each message a release changes, before they move their pin.
 - **Sample-application authors** build Sproutmill's, Glass Canopy's and Rootloom's own sample applications in other stacks. They need one seed file and one glossary to check their data and wording against, readable without code from another project.
 - **Reviewers**, including people reading the portfolio, need one description of the shop and one written rule for changing a shared message.
 
@@ -39,7 +39,7 @@ Parcel Desk is open source under the MIT license, released only as git tags of t
 - **The sample application:** a small Python pickup shop with orders, pickup locations and their time zones, collection, receipts and returns. It stores data in a single SQLite file and has an order API and a receipt.
 - **The nickname fixture:** a base application without the collection nickname, a three-step plan (store the nickname, return it from the order API, show it on the receipt), one check per step, and a reference patch. The checks fail at the base and pass on the patch.
 - **The five messages:** a JSON Schema and example files for each. Briarhedge decides the checker response and the preview request with its answers. Twinseed decides the preview listing, the attempt record and the governance case. This repository records each shape; the deciding project proposes every change.
-- **The schema test,** which any repository runs against its pinned copy.
+- **The schema test,** which any repository runs against its pinned copy, and **a cases file** listing every example with the outcome a reader must give it, accept or deny, for each consumer's own reader.
 - **The glossary** (Markdown) and **the seed file** (JSON) of locations and orders.
 - **The dated pricing table** that Glass Canopy and Twinseed read, added in `v0.2.0`.
 - **A change log** naming each affected message, and **conformance instructions** for consumers.
@@ -60,14 +60,27 @@ A per-language reader library, a reusable CI action for consumers, and an HTTP s
 
 ## Guarantees
 
-These six hold at every tag. Each is enforced by a check in this repository's CI, and a reviewer can confirm each on any pull request.
+These six hold at every tag. Each has a check in this repository's CI. Where a check cannot see everything (which fields grant permission, whether a field's meaning changed), the pull request template asks the reviewer.
 
-1. **No message changes shape under its version marker.** Every example released under a marker still validates against that marker's current schema, read strictly, with undeclared properties rejected. Renaming or removing a field, or adding a required one, fails the schema test until the marker changes.
-2. **An unknown field is ignored, and an unknown value never grants permission.** No message schema rejects a property it does not declare. Every field whose value can grant something lists the values that grant it. Each message that carries a verdict has an example with an unknown verdict, kept as one that readers must deny.
+1. **No message changes shape under its version marker.** Under one marker, compared with the previous tag:
+   - no field is removed or renamed;
+   - no field's type changes;
+   - no field becomes required;
+   - no listed value is removed.
+
+   Every example released under the marker still validates, read strictly with undeclared properties rejected at every level, and every declared field appears in at least one example. A change that breaks any of these needs a new marker.
+2. **An unknown field is ignored, and an unknown value never grants permission.**
+   - Every accepted example still validates with an unknown property added at any level.
+   - Each field that can grant permission has a deny example. It carries a reserved unknown value that no schema may ever list.
+   - The cases file tells every reader to deny it.
 3. **Every digest has one form.** Every digest in every schema, example and the seed is `sha256:` followed by 64 lowercase hexadecimal characters. A digest of bytes held in this repository matches those bytes.
-4. **The nickname fixture proves itself.** Each of its three checks fails on the base application and passes once the reference patch is applied.
-5. **An agent's checkout holds only the application.** The application export at a tag contains only files from the application directory, and none of them is a message schema, an example, the glossary, the seed, or the fixture's plan, checks or reference patch.
-6. **The seeded receipt matches the example.** Seeding the application at a tag from the seed file and rendering the receipt for the seeded order gives exactly the receipt in the example Briarhedge reads.
+4. **The nickname fixture proves itself.** Each of its three checks fails on the base application with a test failure, not an error, a skip or a missing report. Each passes once the reference patch is applied.
+5. **An agent's checkout holds only the application, and the application runs from it alone.**
+   - The export of the application directory at a tag contains no message schema, example, glossary, seed, or fixture plan, check or reference patch.
+   - It installs from its own lock file and passes its own tests.
+6. **The seeded receipt matches the example on any machine.**
+   - Seeding the application at a tag from the seed file and rendering the receipt for the seeded order gives the receipt in the example Briarhedge reads, byte for byte.
+   - Zone rules come from the application's pinned time zone data, not from the machine.
 
 ## Architecture and data model
 
@@ -77,7 +90,7 @@ The repository holds three parts side by side. Only the application is ever hand
 flowchart LR
     subgraph tag["parcel-desk at a tag"]
         App["app/<br>Parcel Desk application"]
-        Contract["contract/<br>schemas, examples, glossary,<br>seed, schema test"]
+        Contract["contract/<br>schemas, examples, cases file,<br>glossary, seed, schema test"]
         Fixture["fixtures/nickname/<br>plan, checks, reference patch"]
     end
     Contract -- "seeds it, renders the receipt" --> App
@@ -87,19 +100,22 @@ flowchart LR
     Contract -- "pinned tag" --> Ext["Extension sample applications"]
 ```
 
-- **`app/`, the application,** owns the shop's behaviour and its database. It imports nothing from `contract/` or `fixtures/`, and it is complete when exported alone: its own project file, its own tests, and its migrations.
+- **`app/`, the application,** owns the shop's behaviour and its database. It imports nothing from `contract/` or `fixtures/`. It is complete when exported alone: its own project file and lock file, its own tests, and its migrations.
 - **`contract/`, the contract,** owns:
   - the five message schemas with their examples;
+  - the cases file;
   - the glossary and the seed file;
-  - the schema test.
+  - from `v0.2.0`, the dated pricing table;
+  - the schema test, which consumers run without the application.
 
-  Its tests may load the application, to seed it and render the receipt for guarantee 6.
-- **`fixtures/nickname/`, the fixture,** owns the plan, the three checks and the reference patch. The checks run against an exported application and never live inside it.
-- **This repository depends on no Grovework Labs project.** Every other project depends on a tag of it.
+  This repository's own CI also seeds the application and renders the receipt, for guarantee 6.
+- **`fixtures/nickname/`, the fixture,** owns the plan, the three checks and the reference patch. The checks run, with their own configuration, against an exported application; they are never in an agent's checkout.
+- **A harness makes an agent's checkout by exporting `app/` from its own clone of the pinned tag.** The clone stays outside the agent's sandbox. The repository is public, so the fixture is demonstration material, never a held-out test.
+- **This repository depends on no Grovework Labs project.** Every other project depends on a tag of it, recorded with the tag's commit.
 
 ### The application's data
 
-The application keeps its data in one SQLite file, changed only by numbered SQL migration files.
+The application keeps its data in one SQLite file of `STRICT` tables. The file changes only through numbered SQL migration files, each applied in one transaction together with the recorded migration number.
 
 - `locations`: a pickup location, with its IANA time zone name.
 - `orders`: an order for collection at one location, with its status and the times it was placed and became ready. Every time is stored in UTC and shown in the location's time zone.
@@ -113,10 +129,16 @@ Amounts, where the application has them, are whole minor units, so that rounding
 
 - **Messages.** Each message has a directory per major version, holding:
   - its schema;
-  - accepted examples;
-  - examples readers must deny.
+  - accepted examples, append-only once released;
+  - deny examples, each setting a permission-bearing field to a reserved unknown value.
+
+  `contract/cases.json` lists every example with the outcome a reader must give it.
 
   Each message carries a version marker naming the message and its major version. The marker changes only on an incompatible change. Additive changes ship in a minor release, and readers move their pin before a writer sends a new field.
+- **Proposed conventions.** These are proposed defaults that each deciding project confirms or replaces in its first schema change:
+  - snake_case field names;
+  - a marker of the form `<message>/v<major>`;
+  - timestamps in RFC 3339 UTC with `Z`.
 - **What each message holds.** The deciding project settles the fields; the build guide fixes what is known so far:
   - the checker response carries a verdict, and an unrecognised verdict denies;
   - the preview listing publishes operation ID, preview ID and patch digest from committed state.
@@ -130,6 +152,6 @@ Amounts, where the application has them, are whole minor units, so that rounding
 - Deciding a message's shape. The project named in the build guide decides it; this repository records it.
 - A schema registry, or a package for any language, PyPI included.
 - An HTTP server or web interface for the application. The order API is the application's Python interface and command line.
-- A reusable CI action or a reader library for consumers. Consumers run the schema test from their pinned copy.
+- A reusable CI action or a reader library for consumers. Consumers run the schema test from their pinned copy and feed the cases file to their own reader.
 - Any service, account, network access or model at run time or in tests. Everything runs from a clone.
 - Real personal data. Every name and order in the seed is invented.
