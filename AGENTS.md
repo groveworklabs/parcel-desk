@@ -88,7 +88,12 @@ Each invariant keeps a guarantee in `docs/PRODUCT.md` true; the guarantee's numb
   - Amounts are whole minor units, never floats.
   - The command line exits non-zero with a one-line message on bad input, never a traceback.
 - **Contract changes:** every pull request that changes anything under `contract/` adds a `CHANGELOG.md` entry naming each affected message and marker.
-- **Verification before pushing:** there are no verification commands yet. The sub-issue "Scaffold the repository, dev environment and CI" in `v0.1.0` establishes them, and this section will list them then.
+- **Verification before pushing:** run `make setup` once, then `make lint` and `make test`; both must pass. `CONTRIBUTING.md` section 7 lists every target.
+  - `make lint` checks both lock files with `uv lock --check`, then runs `ruff format --check`, `ruff check` and `mypy` in strict mode.
+  - `make test` runs pytest, in strict mode, for the root project and for `app/`.
+  - CI also runs `make build` (`uv build` of `app/`) and `make audit` (`pip-audit` of both lock files), with tests on Python 3.12 and 3.15.
+  - The consumer's schema-test command, `python -m pytest <pinned copy>/contract/tests` with only pytest and `jsonschema` installed, arrives with sub-issue #11.
+  - The fixture gate, `make fixture-gate`, arrives with sub-issue #14.
 
 ## 4. Git, Branch and Pull Request Workflow
 

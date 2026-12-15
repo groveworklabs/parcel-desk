@@ -8,3 +8,13 @@ updates:
       - area:devops
     commit-message:
       prefix: ci
+  - package-ecosystem: uv
+    directories:
+      - /
+      - /app
+    schedule:
+      interval: weekly
+    labels:
+      - area:devops
+    commit-message:
+      prefix: build

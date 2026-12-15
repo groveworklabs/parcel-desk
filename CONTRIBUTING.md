@@ -11,7 +11,7 @@ Where GitHub offers rulesets to this repository, the `main` branch is protected 
 - **Pull Requests required:** Direct pushes to `main` are blocked; every change lands via a PR.
 - **Linear history enforced:** Merge commits are disabled; **Squash & Merge** is the default (using the PR title as the commit subject), with Rebase & Merge available when multi-commit history is intentional.
 - **Force pushes & deletions blocked:** `main` cannot be force-pushed or deleted.
-- **Required status checks:** `PR Conventions` and `Secret scan` from the first session; the scaffold sub-issue adds the project's CI checks. CodeQL runs on every pull request and reports to the Security tab; it is not a required check until the scaffold sub-issue decides.
+- **Required status checks:** `PR Conventions` and `Secret scan` from the first session, and the `CI` workflow's `Lint`, `Test (Python 3.12)`, `Test (Python 3.15)`, `Build` and `Audit`. CodeQL runs on every pull request, on `main` and weekly, and reports to the Security tab; it is not a required check, so a CodeQL outage cannot block a merge.
 - **Conversation resolution:** All PR review threads must be resolved prior to merge.
 - **Auto-delete head branches:** Merged PR branches are deleted automatically on GitHub.
 
@@ -103,7 +103,7 @@ Before requesting review or merging a PR, verify:
 
 1. Branch name and PR title pass the `PR Conventions` check.
 2. PR links its one sub-issue with `Closes #N`, or `Refs #N` if a later PR will complete it.
-3. Tests cover both happy paths and failure/edge cases, and pass.
+3. Tests cover both happy paths and failure/edge cases, and `make lint` and `make test` pass (section 7).
 
 4. **Parcel Desk invariants** (when the change touches `app/`, `contract/` or `fixtures/`):
    - No released example is changed or deleted. Under each marker, no field is removed, renamed, retyped or made required and no listed value is removed; otherwise the change brings a new marker (`AGENTS.md` invariant 1).
@@ -137,3 +137,27 @@ From `v1.0.0`, within each major version:
 - **Export and fixture:** `git archive <tag>:app` stays the way to get an agent's checkout. The nickname checks keep their names and their reports of one JUnit test case each.
 
 A change that breaks any of these waits for the next major version and is marked with `!` in its pull request title.
+
+---
+
+## 7. Local Development
+
+The repository is two uv projects: the root, for the contract and fixture tooling, and `app/`, the application. You need [uv](https://docs.astral.sh/uv/); it fetches a Python 3.12 or later if you have none. From the repository root:
+
+| Command | What it does |
+| :--- | :--- |
+| `make setup` | `uv sync --locked` for the root and for `app/`. Run it once. |
+| `make lint` | `uv lock --check` for both projects, then `ruff format --check`, `ruff check` and strict `mypy`. |
+| `make format` | Applies ruff's formatting and safe fixes. |
+| `make test` | pytest in strict mode, for the root and for `app/`. |
+| `make build` | `uv build` of `app/`. |
+| `make audit` | `pip-audit` of both lock files. It needs network access to PyPI. |
+
+The `CI` workflow runs `make lint`, `make test` on Python 3.12 and 3.15, `make build` and `make audit` on every pull request and on `main`. To test on 3.12 locally, run `UV_PYTHON=3.12 make test`.
+
+Two more commands arrive with their sub-issues:
+
+- **The schema test** (#11), which consumers run against their pinned copy with only pytest and `jsonschema` installed: `python -m pytest <pinned copy>/contract/tests`.
+- **The fixture gate** (#14): `make fixture-gate`.
+
+The application's only setting is its database file path, `PARCEL_DESK_DB`; `app/.env.example` shows it. Never commit a real `.env` file.
