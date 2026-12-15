@@ -211,3 +211,90 @@ Asked one at a time in Stage 1. The brief and the owner's decisions answer every
    The owner's answer, verbatim:
 
    > MIT
+
+## Playback
+
+Presented to the owner in Stage 1 and confirmed without changes. Items marked **Assumption** are the agent's reading, not the owner's words.
+
+### 1. Product statement
+
+**Parcel Desk** (`groveworklabs/parcel-desk`) is the support repository behind Grovework Labs. It holds the only copy of everything that must be identical across the projects:
+
+- **The sample application.** A small Python pickup shop, the one that Latticevine's and Twinseed's coding agents edit. It has orders, pickup locations with their timezones, collection, receipts and returns.
+- **The nickname fixture.** A base without the collection nickname, a three-step plan, one check per step, and a reference patch. The checks fail at the base and pass on the patch.
+- **The messages.** JSON Schemas and example files for the five messages that cross project boundaries, plus one schema test any consumer runs against its pinned copy.
+- **The glossary and seed.** One glossary and one seed file, so that six sample applications describe the same shop.
+
+It's for:
+
+- coding agents editing the app
+- maintainers who pin a tag and learn about a changed message before a release does
+- authors of sample applications checking their data against the seed
+- reviewers who read one glossary
+
+It exists because three separate copies would drift, and a field renamed in one repository becomes a silent mismatch in another. It records message shapes that Briarhedge and Twinseed decide; it never decides them itself.
+
+### 2. What `v1.0.0` means
+
+It's tagged together with the trio, with a published change log and conformance instructions. All of the following can be observed:
+
+- Every reader in the trio accepts each example with an added unknown field.
+- Every reader in the trio denies each example with an unknown verdict.
+- Every digest in every example matches `sha256:<hex>`.
+- Rebuilding the seeded application at the tag gives the same receipt as the example.
+- No schema changes between `v1.0.0-rc.1` and the tag.
+- A clean clone of each trio repository passes against the tag.
+
+Its timing depends on the trio freezing, after Twinseed's six cases pass against the real adapters.
+
+### 3. Constraints
+
+**Fixed** (the owner's decisions and the brief's contract rules):
+
+- **Repository:** the name `parcel-desk`; public; one repository holds both the application and the contract. The brief's question about splitting them is a later revisit.
+- **Application:** Python, checked with pytest.
+- **Messages:** five of them. Briarhedge decides the checker response and the preview request with its answers. Twinseed decides the preview listing, the attempt record and the governance case.
+- **Reading and versioning:**
+  - Readers ignore unknown fields and never treat an unknown value as permission.
+  - Each message has a version marker that changes only on an incompatible change. Additive changes go in a minor release, and readers move their pin before a writer sends a new field.
+  - Digests are written `sha256:<hex>`.
+  - Each identifier has one role: a trace ID is for inspection, and an operation ID controls retries.
+- **Dependencies:** every other project pins a tag or a commit, and this repository depends on none of them. There's no registry and no package for any language.
+- **What never lives here:** Twinseed's task patches, acceptance tests and reference solutions.
+- **Operation:** everything runs from a clone, with no service, account or model. All data is synthetic.
+- **The agent's checkout:** it contains only the application, and a test proves that.
+- **Check reports:** each named check writes JUnit XML, because Latticevine's verifier reads it.
+- **Assumption:** JSON Schema 2020-12, a plain JSON seed file, a Markdown glossary and distribution by git tag are fixed, not open. The brief names them, and the owner's list of open items leaves them out.
+
+**Open** (for research and the ADR to settle):
+
+- The storage engine. The brief proposes a file-based SQL database with one migration. It must run with no service.
+- The repository layout.
+- The one JUnit XML flavor to pin.
+- How a consumer's CI runs the schema test against its pinned copy, and the validator and Python version behind it.
+- Week estimates. **Assumption:** weeks of 8–10 hours, the pace the build guide gives.
+
+### 4. Distribution, license, reviewers
+
+- A public GitHub repository, released as git tags, small and often until the trio freezes.
+- **MIT**, the owner's answer.
+- **Assumption:** the owner is the only reviewer, so the `Protect main` ruleset requires zero approvals.
+
+### 5. Non-goals
+
+- A real shop, a product or a reusable commerce template. A feature is added only when a named task or demo needs it.
+- Holding Twinseed's task patches, acceptance tests or reference solutions.
+- Hosting a schema registry or publishing a package per language.
+- Deciding the shape of a message.
+
+### Further assumptions
+
+- **The nickname fixture:** its reference patch lives here, as the brief's outputs list says. It's a public demonstration task, not one of Twinseed's held-out tasks.
+- **The dated pricing table (v0.2.0):** shared data under the same versioning rules, not a sixth message. Who decides its shape isn't stated; the agent assumed Twinseed, whose studies measure cost.
+- **Seed checks:** until `v1.0.0`, the only application checked against the seed is this one. The extensions' seed checks and Sproutmill's environment message come after `v1.0.0` as minor releases.
+
+## Confirmation
+
+The owner's words, verbatim, on 14 December 2026:
+
+> Yes, confirmed
