@@ -7,7 +7,7 @@ SHELL := bash
 
 AUDIT := uv run pip-audit --require-hashes --disable-pip --progress-spinner off -r /dev/stdin
 
-.PHONY: setup lint format test build audit
+.PHONY: setup lint format test build audit fixture-gate
 
 setup:
 	uv sync --locked
@@ -35,3 +35,7 @@ build:
 audit:
 	set -o pipefail; uv export --locked --all-groups --no-emit-project | $(AUDIT)
 	set -o pipefail; uv export --locked --all-groups --no-emit-project --directory app | $(AUDIT)
+
+# Each nickname check fails at the base and passes with the reference patch.
+fixture-gate:
+	uv run python fixtures/nickname/gate.py

@@ -1,0 +1,123 @@
+diff --git a/src/parcel_desk/migrations/0004_collection_nickname.sql b/src/parcel_desk/migrations/0004_collection_nickname.sql
+new file mode 100644
+index 0000000..0fdff73
+--- /dev/null
++++ b/src/parcel_desk/migrations/0004_collection_nickname.sql
+@@ -0,0 +1,2 @@
++-- An order's optional collection nickname, such as "Sam". NULL means none.
++ALTER TABLE orders ADD COLUMN nickname TEXT CHECK (trim(nickname) <> '');
+diff --git a/src/parcel_desk/orders.py b/src/parcel_desk/orders.py
+index 9128430..b485584 100644
+--- a/src/parcel_desk/orders.py
++++ b/src/parcel_desk/orders.py
+@@ -15,7 +15,7 @@ Order = dict[str, str | None]
+ 
+ SELECT_ORDERS = """
+     SELECT o.order_id, o.location_id, l.name, l.time_zone, o.status,
+-        o.placed_at, o.ready_at, c.collected_at
++        o.placed_at, o.ready_at, c.collected_at, o.nickname
+     FROM orders AS o
+     JOIN locations AS l USING (location_id)
+     LEFT JOIN collections AS c USING (order_id)
+@@ -74,8 +74,25 @@ def collect_order(
+     return get_order(connection, order_id)
+ 
+ 
+-def to_order(row: tuple[str, str, str, str, str, str, str | None, str | None]) -> Order:
+-    order_id, location_id, name, zone, status, placed, ready, collected = row
++def set_nickname(connection: sqlite3.Connection, order_id: str, nickname: str) -> None:
++    """Store an order's collection nickname, replacing any earlier one."""
++    get_order(connection, order_id)
++    if not nickname.strip():
++        raise ParcelDeskError("a collection nickname must not be blank")
++    connection.execute(
++        "UPDATE orders SET nickname = ? WHERE order_id = ?", (nickname, order_id)
++    )
++
++
++def get_nickname(connection: sqlite3.Connection, order_id: str) -> str | None:
++    """An order's collection nickname, or None when it has none."""
++    return get_order(connection, order_id)["nickname"]
++
++
++def to_order(
++    row: tuple[str, str, str, str, str, str, str | None, str | None, str | None],
++) -> Order:
++    order_id, location_id, name, zone, status, placed, ready, collected, nickname = row
+ 
+     def on_clock(utc: str | None) -> str | None:
+         return None if utc is None else local_time(utc, zone).isoformat()
+@@ -92,4 +109,5 @@ def to_order(row: tuple[str, str, str, str, str, str, str | None, str | None]) -
+         "ready_at_local": on_clock(ready),
+         "collected_at": collected,
+         "collected_at_local": on_clock(collected),
++        "nickname": nickname,
+     }
+diff --git a/src/parcel_desk/receipts.py b/src/parcel_desk/receipts.py
+index 4b2031e..c0b8d95 100644
+--- a/src/parcel_desk/receipts.py
++++ b/src/parcel_desk/receipts.py
+@@ -15,9 +15,11 @@ def render_receipt(connection: sqlite3.Connection, order_id: str) -> str:
+     order = get_order(connection, order_id)
+     if order["collected_at"] is None:
+         raise ParcelDeskError(f"order {order_id!r} has not been collected")
++    nickname = order["nickname"]
+     lines = [
+         "Parcel Desk collection receipt",
+         f"Order: {order['order_id']}",
++        *([] if nickname is None else [f"Nickname: {nickname}"]),
+         f"Location: {order['location_name']} ({order['time_zone']})",
+         f"Placed: {order['placed_at_local']}",
+         f"Ready: {order['ready_at_local']}",
+diff --git a/tests/test_orders.py b/tests/test_orders.py
+index 03fd471..02767df 100644
+--- a/tests/test_orders.py
++++ b/tests/test_orders.py
+@@ -7,7 +7,14 @@ import pytest
+ 
+ from parcel_desk import ParcelDeskError
+ from parcel_desk.db import open_database
+-from parcel_desk.orders import collect_order, get_order, list_orders
++from parcel_desk.orders import (
++    collect_order,
++    get_nickname,
++    get_order,
++    list_orders,
++    set_nickname,
++)
++from parcel_desk.receipts import render_receipt
+ 
+ 
+ def test_an_order_has_each_time_in_utc_and_on_the_locations_clock(
+@@ -28,6 +35,7 @@ def test_an_order_has_each_time_in_utc_and_on_the_locations_clock(
+         "ready_at_local": "2026-03-29T02:30:00+01:00",
+         "collected_at": "2026-03-29T09:15:00Z",
+         "collected_at_local": "2026-03-29T10:15:00+01:00",
++        "nickname": None,
+     }
+     assert json.loads(json.dumps(order)) == order
+ 
+@@ -121,3 +129,23 @@ def test_listing_an_unknown_location_is_refused(shop: Path) -> None:
+     with open_database(shop) as connection:
+         with pytest.raises(ParcelDeskError, match="no location 'loc-nowhere'"):
+             list_orders(connection, "loc-nowhere")
++
++
++def test_a_nickname_is_kept_returned_and_shown_on_the_receipt(shop: Path) -> None:
++    with open_database(shop) as connection:
++        set_nickname(connection, "ord-1003", "Sam")
++    with open_database(shop) as connection:
++        assert get_nickname(connection, "ord-1003") == "Sam"
++        assert get_order(connection, "ord-1003")["nickname"] == "Sam"
++        assert "Nickname: Sam\n" in render_receipt(connection, "ord-1003")
++        assert get_nickname(connection, "ord-1002") is None
++        assert "Nickname:" not in render_receipt(connection, "ord-2001")
++
++
++def test_a_blank_nickname_or_unknown_order_is_refused(shop: Path) -> None:
++    with open_database(shop) as connection:
++        with pytest.raises(ParcelDeskError, match="blank"):
++            set_nickname(connection, "ord-1003", "  ")
++        with pytest.raises(ParcelDeskError, match="no order"):
++            set_nickname(connection, "ord-9999", "Sam")
++        assert get_nickname(connection, "ord-1003") is None

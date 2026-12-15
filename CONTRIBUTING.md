@@ -152,11 +152,12 @@ The repository is two uv projects: the root, for the contract and fixture toolin
 | `make test` | pytest in strict mode, for the root and for `app/`. |
 | `make build` | `uv build` of `app/`. |
 | `make audit` | `pip-audit` of both lock files. It needs network access to PyPI. |
+| `make fixture-gate` | Each nickname check against the exported base, where it must fail, and with the reference patch, where it must pass. `make test` runs it too. |
 
 The `CI` workflow runs `make lint`, `make test` on Python 3.12 and 3.15, `make build` and `make audit` on every pull request and on `main`. It also runs `make test` on Ubuntu 22.04's SQLite 3.37.2, the oldest SQLite the application accepts. To test on 3.12 locally, run `UV_PYTHON=3.12 make test`.
 
 **The schema test,** `contract/tests`, runs within `make test`. Consumers run it against their pinned copy with only pytest and `jsonschema` installed: `python -m pytest <pinned copy>/contract/tests`. It applies the seven checks of ADR-0001 to every schema and example. List each new example in `contract/cases.json`, under the outcome its folder names, or the test fails.
 
-**The fixture gate,** `make fixture-gate`, arrives with #14.
+**The fixture gate** reads each check's JUnit report, never its exit status. At the base, a check must report exactly one test case, failed: an error (such as an application that cannot be imported), a skip, or an empty or missing report fails the gate. With the patch applied, it must report exactly one test case, passed. Change a check or `fixtures/nickname/reference.patch` only so that the gate still holds.
 
 The application's only setting is its database file path, `PARCEL_DESK_DB`; `app/.env.example` shows it. Never commit a real `.env` file.
