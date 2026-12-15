@@ -1,0 +1,45 @@
+name: Bug Report
+description: >-
+  Report a bug in Parcel Desk
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear and concise description of what happened.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - "devops: CI, tooling, releases and the repository's own checks"
+        - "app: The Parcel Desk sample application: orders, locations, collection, receipts and returns"
+        - "fixture: The nickname fixture: its plan, checks, reference patch and gate"
+        - "messages: The five message schemas, their examples, the cases file and the schema test"
+        - "reference-data: The glossary, the seed file and the dated pricing table"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Version or commit, and anything about your environment that may matter.

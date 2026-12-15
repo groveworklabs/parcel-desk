@@ -14,3 +14,20 @@ Thumbs.db
 
 # Scratch
 tmp/
+
+# Python, uv and the tools ADR-0001 chose (pytest, ruff, mypy)
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local SQLite databases and their journals; the seed lives in contract/ as JSON
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

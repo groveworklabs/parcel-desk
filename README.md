@@ -1,44 +1,74 @@
-<!-- scaffold:template-readme -->
-# Scaffold
+# Parcel Desk
 
-Scaffold is a GitHub template repository for starting a software project from a clear, well-founded direction. In a repository made from it, an AI coding agent runs a first session that turns your brief idea into a researched stack decision, a roadmap to `v1.0.0` and the project's documents, carried by one docs pull request for you to review and merge, and that sets up the repository on GitHub before opening the pull request, with issues mirroring the roadmap, branch protection and security scanning.
+The shared sample shop and message contract for the Grovework Labs projects.
 
-> **Status:** rehearsed against a fake GitHub, and not yet run against live GitHub.
+> **Status:** pre-release. The product specification, stack decision and roadmap are written. `v0.1.0` is next, and it starts with the scaffold sub-issue. There is no code yet, and none of the capabilities below is available.
 
-## Use it
+## Why Parcel Desk?
 
-1. Create a repository from this template: **Use this template → Create a new repository**.
-2. Optionally, replace this README with a short brief: what you want to build, for whom, and anything you have already decided. A few lines are enough.
-3. Open an agent session in the new repository and state your idea, such as "I want to make a habit tracking app", or say "run the first session".
+Grovework Labs builds open-source harnesses for coding agents. Latticevine runs the agent's workflow, Briarhedge decides what the agent may do, and Twinseed grades what it did. All three work on the same fictional pickup shop, and they pass messages to each other about it: a checker's verdict, a request to preview a receipt, a listing of the previews written, a graded attempt.
 
-The agent finds its instructions through `AGENTS.md`. It asks only what your brief leaves open, then waits for you at four points: to confirm its playback of your brief, to approve the direction (Gate 1), to approve the roadmap (Gate 2), and, at the end, until you say you are satisfied with the pull request, before it removes Scaffold's own files and hands the pull request to you to merge. Approving the roadmap (Gate 2) is what authorises the agent to create the issues and change the repository's settings, and issues cannot be deleted through the API, so any made from a roadmap you later change stay for you to close. The agent hands you any step its credential is refused, with the command to run or the settings page to visit.
+If each project kept its own copy of the shop and of those messages, the copies would drift. A field renamed in one repository would become a silent mismatch in another, and a duplicate preview could mean one thing to the writer that refuses it and another to the grader that counts it. Parcel Desk is the one copy. Every project pins a tag of this repository and checks its own conformance against it in its own CI.
 
-## What the first session delivers
+## Architecture
 
-The full list, with how each item is checked, is in [`scaffold/DELIVERABLES.md`](scaffold/DELIVERABLES.md). In short:
+```mermaid
+flowchart LR
+    subgraph tag["parcel-desk at a tag"]
+        App["app/<br>Parcel Desk application"]
+        Contract["contract/<br>schemas, examples, cases file,<br>glossary, seed, schema test"]
+        Fixture["fixtures/nickname/<br>plan, checks, reference patch"]
+    end
+    Fixture -- "runs its checks against" --> App
+    App -- "git archive &lt;tag&gt;:app" --> Agent["An agent's checkout"]
+    Contract -- "pinned tag" --> Trio["Latticevine, Briarhedge and Twinseed CI"]
+```
 
-- a product specification, `docs/PRODUCT.md`;
-- a stack decision, `docs/adr/0001-<slug>.md`, made by comparing your idea with real projects in its domain;
-- a roadmap, `docs/ROADMAP.md`, with a `v1.0.0` milestone, one epic per phase and sub-issues on GitHub, starting with the code scaffold;
-- a product README, `AGENTS.md` with its Claude Code and Copilot entry points, `CONTRIBUTING.md`, `SECURITY.md`, a license, and issue and pull request templates;
-- workflows that check pull request conventions, scan for secrets and run CodeQL, and Dependabot for GitHub Actions;
-- a `Protect main` ruleset; merge settings that squash with the pull request title, allow no merge commits and delete merged branches; and GitHub's security features, wherever GitHub offers them to the repository;
-- one docs pull request carrying the files above, opened after the GitHub setup, with a readiness report that covers both.
+The repository holds three parts side by side:
 
-The session ends by removing Scaffold's own files, so none of them reach `main` when you merge.
+- **The application** is the only part an agent ever receives: a harness exports `app/` from a pinned tag.
+- **The fixture's checks** run against that export from outside it, so an agent never sees what grades it.
+- **The contract** is what the other projects pin and test their own readers against.
 
-## Requirements
+The data model and the six guarantees are in [the product specification](docs/PRODUCT.md).
 
-- An AI coding agent that can run commands in the repository, and open web pages for the research.
-- The GitHub CLI, `gh`, signed in with write access to the repository. The repository's default branch is `main` and its issues are turned on; the agent checks both first.
-- Python 3.11 or later, for the setup tool, which uses only the standard library.
-- A public repository, for every protection. On the GitHub Free plan, GitHub offers rulesets, secret scanning with push protection, and code scanning only to public repositories, and it offers private vulnerability reporting only to public repositories on any plan. In a private repository, the first session records each feature GitHub declines as not available, and `SECURITY.md` states each gap and what covers it.
+## Core capabilities (`v1.0.0` scope)
 
-## What it will not do
+These are planned and none exists yet.
 
-- Write product code, build files or language CI. They come with the first sub-issue of `v0.1.0`, once the stack is decided.
-- Merge or approve the pull request. You review it and merge it.
+- **Sample application:** a small Python pickup shop with orders, pickup locations in their own time zones, collection, receipts and returns, on a single SQLite file. It will run from a clone with no service.
+- **Nickname fixture:** a three-step plan to add a collection nickname, one check per step, and a reference patch. The checks will fail on the base application and pass with the patch.
+- **Five shared messages:** a JSON Schema and examples for each of:
+  - the checker response;
+  - the preview request;
+  - the preview listing;
+  - the attempt record;
+  - the governance case.
 
-## Working on Scaffold itself
+  Briarhedge and Twinseed decide their shapes; this repository records them.
+- **Schema test and cases file:** consumers will run one command against their pinned copy. They will feed every example, with its expected accept or deny, to their own reader. A field renamed without a new version marker will fail the test.
+- **Glossary and seed file:** one description of the shop and one JSON file of locations and orders, for every sample application to check against.
+- **Dated pricing table** (from `v0.2.0`), a change log naming each affected message, and conformance instructions.
 
-Read [`scaffold/dev/README.md`](scaffold/dev/README.md). The `scaffold/dev/` directory is removed at the start of every first session.
+## Tech stack
+
+The stack is decided in [ADR-0001](docs/adr/0001-stdlib-python-sqlite-app-beside-json-schema-contract.md):
+
+- Python 3.12 or later, with only the standard library and `tzdata`;
+- SQLite through `sqlite3`, with numbered SQL migrations;
+- pytest writing JUnit XML in the `xunit2` family;
+- JSON Schema 2020-12, validated with `jsonschema`;
+- uv for dependencies;
+- distribution as git tags, with no package.
+
+## Documentation
+
+- [Product specification](docs/PRODUCT.md)
+- [Roadmap to `v1.0.0`](docs/ROADMAP.md)
+- [Stack decision (ADR-0001)](docs/adr/0001-stdlib-python-sqlite-app-beside-json-schema-contract.md)
+- [Agent guide](AGENTS.md)
+- [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

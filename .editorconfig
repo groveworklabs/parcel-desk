@@ -13,3 +13,12 @@ indent_style = tab
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Python, as ruff format writes it
+[*.py]
+indent_size = 4
+max_line_length = 88
+
+# Patches must apply byte for byte
+[*.{patch,diff}]
+trim_trailing_whitespace = false

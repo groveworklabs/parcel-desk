@@ -1,0 +1,114 @@
+{
+  "milestone": 1,
+  "issues": {
+    "v0.1.0": {
+      "number": 1,
+      "id": 7019464261
+    },
+    "scaffold": {
+      "number": 2,
+      "id": 7019464545
+    },
+    "app-storage": {
+      "number": 3,
+      "id": 7019464804
+    },
+    "app-order-api": {
+      "number": 4,
+      "id": 7019465001
+    },
+    "app-collection-receipt": {
+      "number": 5,
+      "id": 7019465298
+    },
+    "app-returns": {
+      "number": 6,
+      "id": 7019465500
+    },
+    "glossary": {
+      "number": 7,
+      "id": 7019465787
+    },
+    "seed": {
+      "number": 8,
+      "id": 7019465971
+    },
+    "messages-briarhedge": {
+      "number": 9,
+      "id": 7019466218
+    },
+    "messages-twinseed": {
+      "number": 10,
+      "id": 7019466507
+    },
+    "schema-test": {
+      "number": 11,
+      "id": 7019466724
+    },
+    "receipt-match": {
+      "number": 12,
+      "id": 7019466998
+    },
+    "fixture-checks": {
+      "number": 13,
+      "id": 7019467222
+    },
+    "fixture-gate": {
+      "number": 14,
+      "id": 7019467525
+    },
+    "layout-check": {
+      "number": 15,
+      "id": 7019467734
+    },
+    "release-v0-1-0": {
+      "number": 16,
+      "id": 7019468025
+    },
+    "v0.2.0": {
+      "number": 17,
+      "id": 7019468265
+    },
+    "shape-comparison": {
+      "number": 18,
+      "id": 7019468568
+    },
+    "revise-briarhedge": {
+      "number": 19,
+      "id": 7019468805
+    },
+    "revise-twinseed": {
+      "number": 20,
+      "id": 7019469020
+    },
+    "pricing-table": {
+      "number": 21,
+      "id": 7019469310
+    },
+    "release-v0-2-0": {
+      "number": 22,
+      "id": 7019469609
+    },
+    "v1.0.0": {
+      "number": 23,
+      "id": 7019469802
+    },
+    "freeze-rc": {
+      "number": 24,
+      "id": 7019470011
+    },
+    "guarantee-review": {
+      "number": 25,
+      "id": 7019470358
+    },
+    "conformance-guide": {
+      "number": 26,
+      "id": 7019470655
+    },
+    "release": {
+      "number": 27,
+      "id": 7019470855
+    }
+  },
+  "pr": 28
+}
