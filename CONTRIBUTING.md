@@ -11,7 +11,7 @@ Where GitHub offers rulesets to this repository, the `main` branch is protected 
 - **Pull Requests required:** Direct pushes to `main` are blocked; every change lands via a PR.
 - **Linear history enforced:** Merge commits are disabled; **Squash & Merge** is the default (using the PR title as the commit subject), with Rebase & Merge available when multi-commit history is intentional.
 - **Force pushes & deletions blocked:** `main` cannot be force-pushed or deleted.
-- **Required status checks:** `PR Conventions` and `Secret scan` from the first session, and the `CI` workflow's `Lint`, `Test (Python 3.12)`, `Test (Python 3.15)`, `Build` and `Audit`. CodeQL runs on every pull request, on `main` and weekly, and reports to the Security tab; it is not a required check, so a CodeQL outage cannot block a merge.
+- **Required status checks:** `PR Conventions` and `Secret scan` from the first session, and the `CI` workflow's `Lint`, `Test (Python 3.12)`, `Test (Python 3.15)`, `Test (Python 3.12, SQLite 3.37)`, `Build` and `Audit`. CodeQL runs on every pull request, on `main` and weekly, and reports to the Security tab; it is not a required check, so a CodeQL outage cannot block a merge.
 - **Conversation resolution:** All PR review threads must be resolved prior to merge.
 - **Auto-delete head branches:** Merged PR branches are deleted automatically on GitHub.
 
@@ -153,7 +153,7 @@ The repository is two uv projects: the root, for the contract and fixture toolin
 | `make build` | `uv build` of `app/`. |
 | `make audit` | `pip-audit` of both lock files. It needs network access to PyPI. |
 
-The `CI` workflow runs `make lint`, `make test` on Python 3.12 and 3.15, `make build` and `make audit` on every pull request and on `main`. To test on 3.12 locally, run `UV_PYTHON=3.12 make test`.
+The `CI` workflow runs `make lint`, `make test` on Python 3.12 and 3.15, `make build` and `make audit` on every pull request and on `main`. It also runs `make test` on Ubuntu 22.04's SQLite 3.37.2, the oldest SQLite the application accepts. To test on 3.12 locally, run `UV_PYTHON=3.12 make test`.
 
 Two more commands arrive with their sub-issues:
 
