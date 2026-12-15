@@ -10,6 +10,7 @@ import pytest
 from parcel_desk.__main__ import main
 from parcel_desk.db import open_database
 from parcel_desk.orders import get_order
+from parcel_desk.receipts import render_receipt
 
 
 def run(*args: str, database: Path) -> subprocess.CompletedProcess[str]:
@@ -53,6 +54,41 @@ def test_order_show_refuses_an_unknown_order_in_one_line(shop: Path) -> None:
 
     assert_one_line_error(result)
     assert "no order 'ord-9999'" in result.stderr
+
+
+def test_receipt_prints_utf8_with_lf_whatever_the_stdout_encoding(
+    shop: Path,
+) -> None:
+    with open_database(shop) as connection:
+        expected = render_receipt(connection, "ord-2001").encode("utf-8")
+    assert "Café".encode() in expected
+    assert b"\r" not in expected
+    assert expected.endswith(b"\n")
+
+    for encoding in ("utf-8", "latin-1", "ascii"):
+        result = subprocess.run(
+            [sys.executable, "-m", "parcel_desk", "receipt", "ord-2001"],
+            capture_output=True,
+            check=False,
+            env={
+                **os.environ,
+                "PARCEL_DESK_DB": str(shop),
+                "PYTHONIOENCODING": encoding,
+            },
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == expected, encoding
+
+
+@pytest.mark.parametrize(
+    ("order_id", "reason"),
+    [("ord-9999", "no order 'ord-9999'"), ("ord-1002", "has not been collected")],
+)
+def test_receipt_refuses_in_one_line(shop: Path, order_id: str, reason: str) -> None:
+    result = run("receipt", order_id, database=shop)
+
+    assert_one_line_error(result)
+    assert reason in result.stderr
 
 
 def test_a_database_that_cannot_be_opened_is_reported_in_one_line(

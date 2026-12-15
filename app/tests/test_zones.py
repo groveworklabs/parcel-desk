@@ -2,13 +2,14 @@ import re
 import tomllib
 import zoneinfo
 from collections.abc import Iterator
+from datetime import datetime
 from importlib import resources
 from pathlib import Path
 
 import pytest
 
 from parcel_desk.db import open_database
-from parcel_desk.zones import load_zone, local_time
+from parcel_desk.zones import load_zone, local_time, utc_text
 
 APP = Path(__file__).resolve().parent.parent
 
@@ -82,3 +83,14 @@ def test_ready_time_in_the_locations_zone_across_daylight_saving(
 def test_a_time_that_is_not_utc_is_refused() -> None:
     with pytest.raises(ValueError, match="not a UTC time"):
         local_time("2026-03-29T01:30:00", "Europe/London")
+
+
+def test_an_aware_time_is_stored_in_utc_to_the_second() -> None:
+    at = datetime(2026, 3, 29, 2, 30, 15, 900, tzinfo=load_zone("Europe/London"))
+
+    assert utc_text(at) == "2026-03-29T01:30:15Z"
+
+
+def test_a_time_without_a_zone_is_refused_for_storage() -> None:
+    with pytest.raises(ValueError, match="no time zone"):
+        utc_text(datetime(2026, 3, 29, 1, 30))  # noqa: DTZ001
