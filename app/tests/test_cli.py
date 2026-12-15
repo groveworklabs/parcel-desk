@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from test_seeding import SEED
 
 from parcel_desk.__main__ import main
 from parcel_desk.db import open_database
@@ -89,6 +90,29 @@ def test_receipt_refuses_in_one_line(shop: Path, order_id: str, reason: str) -> 
 
     assert_one_line_error(result)
     assert reason in result.stderr
+
+
+def test_seed_loads_an_empty_database_once(tmp_path: Path) -> None:
+    seed_file = tmp_path / "seed.json"
+    seed_file.write_text(json.dumps(SEED), encoding="utf-8")
+    database = tmp_path / "shop.sqlite3"
+
+    first = run("seed", "--from", str(seed_file), database=database)
+    assert (first.returncode, first.stdout, first.stderr) == (0, "", "")
+    assert run("receipt", "ord-7", database=database).returncode == 0
+
+    again = run("seed", "--from", str(seed_file), database=database)
+    assert_one_line_error(again)
+    assert "not empty" in again.stderr
+
+
+def test_seed_refuses_a_missing_file_in_one_line(tmp_path: Path) -> None:
+    result = run(
+        "seed", "--from", str(tmp_path / "missing.json"), database=tmp_path / "db"
+    )
+
+    assert_one_line_error(result)
+    assert "cannot read the seed" in result.stderr
 
 
 def test_a_database_that_cannot_be_opened_is_reported_in_one_line(

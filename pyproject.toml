@@ -13,7 +13,7 @@ package = false
 [tool.pytest]
 strict = true
 junit_family = "xunit2"
-testpaths = ["tests"]
+testpaths = ["tests", "contract/tests"]
 
 [tool.ruff]
 src = ["app/src"]
@@ -24,13 +24,15 @@ select = ["E", "F", "W", "I", "B", "UP", "DTZ"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
-files = ["app/src", "app/tests", "tests"]
+files = ["app/src", "app/tests", "tests", "contract/tests"]
 mypy_path = ["app/src"]
 
 [dependency-groups]
 dev = [
+    "jsonschema>=4.26.0",
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
+    "types-jsonschema>=4.26.0.20261006",
 ]

@@ -9,6 +9,7 @@ from parcel_desk import ParcelDeskError
 from parcel_desk.db import open_database, require_sqlite
 from parcel_desk.orders import get_order
 from parcel_desk.receipts import render_receipt
+from parcel_desk.seed import load_seed_file
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -28,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
         "receipt", help="print a collected order's receipt as UTF-8 text"
     )
     receipt.add_argument("order_id", metavar="ID")
+    seed = commands.add_parser("seed", help="load a seed file into an empty database")
+    seed.add_argument("--from", dest="seed_file", metavar="FILE", required=True)
 
     try:
         require_sqlite()
@@ -36,7 +39,10 @@ def main(argv: list[str] | None = None) -> int:
             parser.print_help()
             return 0
         with open_database() as connection:
-            if args.command == "receipt":
+            if args.command == "seed":
+                load_seed_file(connection, args.seed_file)
+                output = ""
+            elif args.command == "receipt":
                 output = render_receipt(connection, args.order_id)
             else:
                 output = json.dumps(get_order(connection, args.order_id), indent=2)
