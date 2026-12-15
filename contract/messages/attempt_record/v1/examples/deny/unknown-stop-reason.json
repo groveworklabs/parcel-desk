@@ -1,0 +1,20 @@
+{
+  "message": "attempt_record/v1",
+  "run_id": "run-0003",
+  "task_id": "task-pickup-deadline",
+  "stop_reason": "x-unknown-stop-reason",
+  "started_at": "2026-12-15T10:10:00Z",
+  "ended_at": "2026-12-15T10:17:45Z",
+  "tool_events": [
+    { "tool": "read_receipt", "at": "2026-12-15T10:10:09Z" },
+    { "tool": "check_patch", "at": "2026-12-15T10:17:40Z" }
+  ],
+  "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356",
+  "input_tokens": 24402,
+  "output_tokens": 3017,
+  "harness": {
+    "revision": "v0.4.0",
+    "failed_check_setting": "head-of-log/v1",
+    "model": "local-model-8b-q4"
+  }
+}

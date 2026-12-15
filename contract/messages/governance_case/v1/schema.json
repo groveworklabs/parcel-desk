@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Governance case, version 1",
+  "description": "One governed action, exported by the gateway, keyed on its operation ID. Twinseed decides this shape and joins a case to its attempt through the operation ID in the attempt record's tool events. Readers ignore properties they do not know. Only the decision allow authorises a preview: any other decision, recognised or not, does not. contract/glossary.md defines each field.",
+  "type": "object",
+  "required": ["message", "operation_id", "decision_id", "decision"],
+  "properties": {
+    "message": {
+      "description": "The version marker.",
+      "const": "governance_case/v1"
+    },
+    "operation_id": {
+      "description": "The governed operation. Unique across all runs.",
+      "type": "string",
+      "minLength": 1
+    },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "decision": {
+      "description": "The gateway's last decision for the operation. Only allow authorises a preview.",
+      "enum": ["allow", "deny", "review"]
+    },
+    "run_id": {
+      "description": "Present only when a caller supplied it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "description": "Present only when a caller supplied it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "patch_digest": { "$ref": "#/$defs/digest" },
+    "evidence_digest": { "$ref": "#/$defs/digest" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "decision": { "enum": ["allow", "review"] } } },
+      "then": { "required": ["patch_digest", "evidence_digest"] }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

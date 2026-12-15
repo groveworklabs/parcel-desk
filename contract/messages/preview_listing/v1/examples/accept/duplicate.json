@@ -1,0 +1,15 @@
+{
+  "message": "preview_listing/v1",
+  "previews": [
+    {
+      "operation_id": "op-0001",
+      "preview_id": "preview-0001",
+      "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356"
+    },
+    {
+      "operation_id": "op-0001",
+      "preview_id": "preview-0002",
+      "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356"
+    }
+  ]
+}

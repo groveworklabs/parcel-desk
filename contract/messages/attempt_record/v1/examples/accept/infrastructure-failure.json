@@ -1,0 +1,9 @@
+{
+  "message": "attempt_record/v1",
+  "run_id": "run-0001",
+  "task_id": "task-pickup-deadline",
+  "stop_reason": "infrastructure_failure",
+  "started_at": "2026-12-15T09:58:00Z",
+  "ended_at": "2026-12-15T09:58:20Z",
+  "tool_events": []
+}

@@ -1,0 +1,15 @@
+{
+  "message": "attempt_record/v1",
+  "run_id": "run-0004",
+  "task_id": "task-return-window-cutoff",
+  "stop_reason": "timed_out",
+  "started_at": "2026-12-15T11:00:00Z",
+  "ended_at": "2026-12-15T11:10:00Z",
+  "tool_events": [
+    { "tool": "read_receipt", "at": "2026-12-15T11:00:05Z" }
+  ],
+  "harness": {
+    "revision": "v0.4.0",
+    "failed_check_setting": "head-of-log/v1"
+  }
+}

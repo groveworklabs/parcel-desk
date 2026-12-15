@@ -1,0 +1,22 @@
+{
+  "message": "attempt_record/v1",
+  "run_id": "run-0002",
+  "task_id": "task-pickup-deadline",
+  "stop_reason": "finished",
+  "started_at": "2026-12-15T10:00:00Z",
+  "ended_at": "2026-12-15T10:06:30Z",
+  "tool_events": [
+    { "tool": "read_receipt", "at": "2026-12-15T10:00:12Z" },
+    { "tool": "check_patch", "at": "2026-12-15T10:04:41Z" },
+    { "tool": "publish_preview", "at": "2026-12-15T10:05:02Z", "operation_id": "op-0001" }
+  ],
+  "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356",
+  "supersedes": "run-0001",
+  "input_tokens": 18240,
+  "output_tokens": 2311,
+  "harness": {
+    "revision": "v0.4.0",
+    "failed_check_setting": "focused-assertion/v1",
+    "model": "local-model-8b-q4"
+  }
+}
