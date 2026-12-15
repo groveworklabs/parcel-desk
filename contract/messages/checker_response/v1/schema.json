@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Checker response, version 1",
+  "description": "A checker's answer to one question about the files as they are now. Briarhedge decides this shape. Readers ignore properties they do not know. Only the verdict pass grants permission: any other verdict, recognised or not, denies. contract/glossary.md defines each field.",
+  "type": "object",
+  "required": [
+    "message",
+    "verdict",
+    "patch",
+    "patch_digest",
+    "evidence_digest",
+    "test_summary"
+  ],
+  "properties": {
+    "message": {
+      "description": "The version marker.",
+      "const": "checker_response/v1"
+    },
+    "verdict": {
+      "description": "Only pass grants permission.",
+      "enum": ["pass", "fail", "stale", "missing", "inconclusive"]
+    },
+    "patch": {
+      "description": "The unified diff that was checked, as UTF-8 text.",
+      "type": "string"
+    },
+    "patch_digest": {
+      "description": "The SHA-256 digest of the patch's UTF-8 bytes.",
+      "$ref": "#/$defs/digest"
+    },
+    "evidence_digest": {
+      "description": "Covers the checked inputs, the command version and each case's outcome.",
+      "$ref": "#/$defs/digest"
+    },
+    "test_summary": {
+      "description": "A bounded summary of the tests, for a reviewer to read.",
+      "type": "string",
+      "maxLength": 4096
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
