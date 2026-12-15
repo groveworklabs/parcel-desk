@@ -1,0 +1,369 @@
+[project]
+name = "Parcel Desk"
+tagline = "The shared sample shop and message contract for the Grovework Labs projects."
+license = "MIT"
+required_approvals = 0
+
+[milestone]
+description = "General availability of Parcel Desk: a v1.0.0 tag, released together with Latticevine, Briarhedge and Twinseed, that freezes the five shared messages and the sample application. A clean clone of each trio repository passes its conformance tests against the tag. Every trio reader accepts each accepted example with an unknown field added and denies each deny example. Every digest is sha256 in one form. Rebuilding the seeded application at the tag gives the example receipt byte for byte. Estimated at 15 to 19 weeks of work at 8 to 10 hours a week; the calendar time between phases depends on the trio reaching build-guide stages 4 and 5."
+
+[[areas]]
+name = "devops"
+description = "CI, tooling, releases and the repository's own checks"
+
+[[areas]]
+name = "app"
+description = "The Parcel Desk sample application: orders, locations, collection, receipts and returns"
+
+[[areas]]
+name = "fixture"
+description = "The nickname fixture: its plan, checks, reference patch and gate"
+
+[[areas]]
+name = "messages"
+description = "The five message schemas, their examples, the cases file and the schema test"
+
+[[areas]]
+name = "reference-data"
+description = "The glossary, the seed file and the dated pricing table"
+
+[[phases]]
+version = "v0.1.0"
+name = "The shared shop, pinned"
+goal = "A trio maintainer pins v0.1.0, runs the schema test and feeds the cases file to their own reader, and a harness hands an agent the Parcel Desk application with the nickname plan (estimate: 10 to 12 weeks)."
+areas = ["devops", "app", "fixture", "messages", "reference-data"]
+exit_criteria = [
+  "Latticevine, Briarhedge and Twinseed each pin v0.1.0 by tag and commit, and the schema test passes in each one's CI.",
+  "In this repository's CI, each of the three nickname checks fails on the base application with a test failure and passes with the reference patch applied.",
+  "The export of app/ at v0.1.0 contains no contract or fixture file, installs from its own lock file and passes its own tests.",
+  "The receipt for the seeded order equals the receipt example byte for byte on Python 3.12 and on Python 3.15.",
+  "Every accepted example validates as published, read strictly, and with an unknown property added at each level; every deny example fails; every digest matches `^sha256:[0-9a-f]{64}$`.",
+  "A field renamed in a schema on a throwaway commit makes the schema test fail.",
+]
+
+[[phases.issues]]
+key = "scaffold"
+title = "Scaffold the repository, dev environment and CI"
+areas = ["devops"]
+scope = "Lay out app/ and the root as two uv projects, add the task runner, CI and its hardening, so that every later sub-issue lands on working tooling."
+
+[phases.issues.gates]
+layout = "app/ is a uv project (pyproject.toml, uv.lock, src/parcel_desk) whose entry point `python -m parcel_desk --help` runs; the repository root is a second uv project for the contract and fixture tooling; contract/ and fixtures/nickname/ exist."
+dev_environment = "One documented command, `make setup` (uv sync for both projects), prepares a local environment, and the Makefile has lint, format, test and build targets; build runs `uv build` for app/."
+ci = "GitHub Actions on every pull request and on main runs `ruff format --check`, `ruff check`, `mypy --strict`, pytest with `strict = true` and `junit_family = \"xunit2\"` on Python 3.12 and 3.15, and `uv build` of app/."
+dependency_audit = "`pip-audit` audits the locked dependencies of both projects in CI, and Dependabot covers the Python dependencies of / and /app."
+code_scanning = "The shipped CodeQL workflow analyses Python."
+generated_code = "Nothing is generated: schemas, examples, the cases file, the seed and the glossary are written by hand. `uv lock --check` keeps both lock files in step with their project files instead."
+workflow_hardening = "Every workflow sets least-privilege permissions, pins each action to a commit SHA and cancels superseded runs with a concurrency group."
+required_checks = "The new CI checks are added to the required status checks of the Protect main ruleset."
+agent_docs = "AGENTS.md and CONTRIBUTING.md name the real commands: make lint, make test, the consumer's schema-test command and the fixture gate."
+secrets = "`.env.example` lists the application's only setting, the database file path, and no secret is committed."
+
+[[phases.issues]]
+key = "app-storage"
+title = "Store locations and orders in SQLite"
+areas = ["app"]
+scope = "Create the application's database: a transactional migration runner, the first migration for locations and orders, and zone rules loaded only from tzdata."
+acceptance = [
+  "Migrations are numbered SQL files; each runs in one explicit transaction together with its PRAGMA user_version update, and a test shows a failing migration leaves user_version unchanged.",
+  "Every table is STRICT, and the application refuses to start on SQLite older than 3.37.0 with a clear message.",
+  "tzdata is pinned exactly, and zones are loaded only from it (the system search path is cleared), shown by a test.",
+  "Times are stored in UTC; a test shows an order's ready time in its location's zone across a daylight-saving change.",
+  "The issue records which CI job runs SQLite 3.37.x, or that none could be found.",
+]
+
+[[phases.issues]]
+key = "app-order-api"
+title = "Return orders from the order API and command line"
+areas = ["app"]
+scope = "Give the application its order API: Python functions that return JSON-ready orders, and a command line that prints them as JSON."
+acceptance = [
+  "`python -m parcel_desk order show <id>` prints one order as JSON with times in UTC and in the location's zone.",
+  "Listing orders for a location returns them in an explicit, documented order.",
+  "An unknown order ID returns a non-zero exit and a one-line error, not a traceback.",
+]
+
+[[phases.issues]]
+key = "app-collection-receipt"
+title = "Collect an order and render its receipt"
+areas = ["app"]
+scope = "Record that an order was collected and render its receipt as deterministic text."
+acceptance = [
+  "Collecting a ready order records the time; collecting it twice is refused and records nothing.",
+  "`python -m parcel_desk receipt <id>` prints the receipt as UTF-8 text with LF line endings.",
+  "The receipt uses no locale-dependent formatting, shown by a test that renders it under two locales.",
+  "Amounts, where present, are whole minor units.",
+]
+
+[[phases.issues]]
+key = "app-returns"
+title = "Record a return against a collected order"
+areas = ["app"]
+scope = "Record that an order, or part of one, was brought back, with its reason and time, inside the return window."
+acceptance = [
+  "A return of a collected order inside the return window is recorded with its reason and time.",
+  "A return outside the window, or of an order never collected, is refused and records nothing.",
+  "The return window's cutoff is computed in the location's zone, shown by a test at the boundary.",
+]
+
+[[phases.issues]]
+key = "glossary"
+title = "Write the Parcel Desk glossary"
+areas = ["reference-data"]
+scope = "Describe the shop and define every term the application, the messages and the seed use, once, in contract/glossary.md."
+acceptance = [
+  "Every table name, message name and seed field has a glossary entry.",
+  "The glossary states each identifier's one role, including that a trace ID never controls a retry and an operation ID does.",
+  "The glossary states that a reader denies any value it does not recognise in a field that can grant permission.",
+]
+
+[[phases.issues]]
+key = "seed"
+title = "Seed the application from the shared seed file"
+areas = ["reference-data", "app"]
+scope = "Write contract/seed/seed.json and its schema, and let the application load a seed document passed to it, so that every sample application can check its data against one file."
+acceptance = [
+  "seed.json validates against seed.schema.json in the schema test, and every name in it is invented.",
+  "`python -m parcel_desk seed --from <file>` loads the seed into an empty database and refuses a non-empty one.",
+  "The application directory holds no copy of the seed.",
+]
+
+[[phases.issues]]
+key = "messages-briarhedge"
+title = "Record the checker response and the preview request"
+areas = ["messages"]
+scope = "Write the first schemas and examples for the two messages Briarhedge decides, as Briarhedge's maintainer approves them."
+acceptance = [
+  "Each message has contract/messages/<message>/v1/schema.json with its version marker required.",
+  "The pull request records Briarhedge's confirmation or replacement of the proposed conventions: snake_case, the <message>/v<major> marker and UTC timestamps ending in Z.",
+  "Each field that can grant permission, such as the checker's verdict, has a deny example using an x-unknown- value.",
+  "The preview request has a receipt example for the seeded order.",
+]
+
+[[phases.issues]]
+key = "messages-twinseed"
+title = "Record the preview listing, attempt record and governance case"
+areas = ["messages"]
+scope = "Write the first schemas and examples for the three messages Twinseed decides, as Twinseed's maintainer approves them."
+acceptance = [
+  "Each message has contract/messages/<message>/v1/schema.json with its version marker required.",
+  "The preview listing carries operation ID, preview ID and patch digest, as the build guide states.",
+  "The attempt record distinguishes an infrastructure failure from a task failure.",
+  "Each field that can grant permission has a deny example using an x-unknown- value.",
+]
+
+[[phases.issues]]
+key = "schema-test"
+title = "Build the schema test and the cases file"
+areas = ["messages"]
+scope = "Write the pytest suite in contract/tests that consumers run against their pinned copy, and contract/cases.json for their own readers."
+acceptance = [
+  "The suite checks each schema against the 2020-12 metaschema and refuses any listed x-unknown- value.",
+  "It validates each accepted example as published, strictly with unevaluatedProperties false at every object level, and with an unknown property added at each level.",
+  "It fails when a declared property path or listed value appears in no accepted example, and when a deny example validates.",
+  "It checks every digest and timestamp against its pattern and that cases.json lists every example exactly once.",
+  "Each check has a test with a deliberately broken input, and the suite runs with only pytest and jsonschema installed, without importing the application.",
+]
+
+[[phases.issues]]
+key = "receipt-match"
+title = "Check the seeded receipt against the example"
+areas = ["messages", "app"]
+scope = "Prove guarantee 6 in this repository's CI: seed an exported application and compare its receipt with the example byte for byte."
+acceptance = [
+  "CI seeds the exported application from contract/seed/seed.json, renders the seeded order's receipt and compares it byte for byte with the receipt example.",
+  ".gitattributes keeps examples, patches and every hashed file at LF.",
+  "Any digest of bytes held in the repository is recomputed and matches.",
+]
+
+[[phases.issues]]
+key = "fixture-checks"
+title = "Write the nickname plan and its three checks"
+areas = ["fixture"]
+scope = "Write fixtures/nickname/plan.md and one check per step, each testing only what its step states."
+acceptance = [
+  "The plan names each step, the behaviour it adds and its check command.",
+  "The storage check reopens the database and reads the nickname back through the order API; no check inspects a column name.",
+  "The checks run with the fixture's own pytest configuration (-c and --rootdir) against an exported application installed non-editably.",
+  "Each check writes one JUnit report whose suite name is the check's name and which holds exactly one test case.",
+]
+
+[[phases.issues]]
+key = "fixture-gate"
+title = "Add the reference patch and the fixture gate"
+areas = ["fixture", "devops"]
+scope = "Write the reference patch, rooted at the application export, and the CI gate that proves each check fails at the base and passes with the patch."
+acceptance = [
+  "The reference patch applies cleanly at the root of `git archive HEAD:app`.",
+  "The gate requires a <failure> at the base for each check; an <error>, a skip, an empty or a missing report fails the gate.",
+  "The gate requires exactly one passing test case for each check with the patch applied.",
+  "A test of the gate shows a check that cannot import the application does not count as a failure at the base.",
+]
+
+[[phases.issues]]
+key = "layout-check"
+title = "Check that the application export holds only the application"
+areas = ["devops", "app"]
+scope = "Prove guarantee 5 in CI: export app/ with git archive, reject any contract or fixture file in it, and install and test it on its own."
+acceptance = [
+  "CI exports `git archive HEAD:app` and fails if it holds any schema, example, cases file, glossary, seed, or fixture plan, check or reference patch.",
+  "In the export, `uv sync --locked` succeeds and the application's own tests pass.",
+]
+
+[[phases.issues]]
+key = "release-v0-1-0"
+title = "Release v0.1.0 with its conformance instructions"
+areas = ["devops", "messages"]
+scope = "Write the first conformance instructions and change log, add the append-only check and tag protection, and tag v0.1.0."
+acceptance = [
+  "The conformance instructions give the schema-test command, the pinned versions of pytest and jsonschema, how to feed cases.json to a reader, and how to record the tag's commit.",
+  "They describe the three deliberate breaks of the brief's demo, including the rename on a throwaway commit.",
+  "CI fails a pull request that changes or removes an example released under a live marker.",
+  "A tag ruleset stops v* tags being moved or deleted, or the issue records that the owner must set it.",
+  "CHANGELOG.md names each message in the release, and the annotated tag v0.1.0 exists.",
+]
+
+[[phases]]
+version = "v0.2.0"
+name = "Revised against the first real path"
+goal = "A trio maintainer moves to v0.2.0 and sees one approved preview from the first real path through Latticevine's adapter and Briarhedge's gateway validate against it, with the dated pricing table for cost (estimate: 3 to 4 weeks once that path exists)."
+areas = ["devops", "messages", "reference-data"]
+exit_criteria = [
+  "One approved preview and its listing, captured from the first real path, validate against the v0.2.0 schemas.",
+  "A pull request that renames, removes or retypes a field under an existing marker fails the shape comparison.",
+  "The dated pricing table validates against its schema, and Glass Canopy's and Twinseed's maintainers have confirmed its shape.",
+  "CHANGELOG.md names each message that changed and each marker that was added or retired.",
+]
+
+[[phases.issues]]
+key = "shape-comparison"
+title = "Compare message shapes with the previous tag"
+areas = ["devops", "messages"]
+scope = "Add the CI check that completes guarantee 1: under the same marker, nothing declared is removed, retyped, newly required or dropped from a list of values."
+acceptance = [
+  "CI compares each schema with the same marker's schema at the previous tag.",
+  "A removed or renamed property path, a changed type, a newly required property or a removed listed value fails the check.",
+  "An added optional property or an added listed value passes.",
+  "Each failing case has a test with a deliberately broken schema.",
+]
+
+[[phases.issues]]
+key = "revise-briarhedge"
+title = "Revise the checker response and preview request against the real path"
+areas = ["messages"]
+scope = "Apply the changes Briarhedge proposes after the first real path, as additive fields or under a new marker."
+acceptance = [
+  "Each change is either additive or ships under a new marker, as the shape comparison confirms.",
+  "The approved preview captured from the real path is added as an accepted example.",
+  "A superseded marker is retired only as the owner decided at Gate 1, and the change log says so.",
+]
+
+[[phases.issues]]
+key = "revise-twinseed"
+title = "Revise the preview listing, attempt record and governance case against the real path"
+areas = ["messages"]
+scope = "Apply the changes Twinseed proposes after the first real path, as additive fields or under a new marker."
+acceptance = [
+  "Each change is either additive or ships under a new marker, as the shape comparison confirms.",
+  "The preview listing captured from the real path is added as an accepted example.",
+  "A superseded marker is retired only as the owner decided at Gate 1, and the change log says so.",
+]
+
+[[phases.issues]]
+key = "pricing-table"
+title = "Add the dated pricing table"
+areas = ["reference-data"]
+scope = "Add contract/pricing/ with the dated model pricing table that Glass Canopy and Twinseed read, its schema and its examples."
+acceptance = [
+  "The table and its schema live in contract/pricing/ and follow the same versioning rules as the messages.",
+  "Every price carries the date it applies from, and the schema test validates the table.",
+  "The pull request records which project decides the table's shape.",
+]
+
+[[phases.issues]]
+key = "release-v0-2-0"
+title = "Release v0.2.0"
+areas = ["devops"]
+scope = "Update the change log and conformance instructions and tag v0.2.0."
+acceptance = [
+  "CHANGELOG.md names each affected message and each marker added or retired.",
+  "The conformance instructions cover the pricing table.",
+  "The annotated tag v0.2.0 exists and CI passed on its commit.",
+]
+
+[[phases]]
+version = "v1.0.0"
+name = "Frozen and released with the trio"
+goal = "Each trio maintainer passes their conformance tests from a clean clone against a frozen v1.0.0 tag, released with the trio (estimate: 2 to 3 weeks once Twinseed's six cases pass against the real adapters)."
+areas = ["devops", "messages", "app", "fixture"]
+exit_criteria = [
+  "v1.0.0-rc.1 is tagged after Twinseed's six cases pass against the real adapters.",
+  "contract/ at v1.0.0 is identical to contract/ at v1.0.0-rc.1.",
+  "A clean clone of each trio repository passes against the v1.0.0 tag.",
+  "The release checklist is complete on the day v1.0.0 is tagged.",
+]
+
+[[phases.issues]]
+key = "freeze-rc"
+title = "Freeze the messages in v1.0.0-rc.1"
+areas = ["devops", "messages"]
+scope = "Tag the release candidate once Twinseed's six cases pass against the real adapters, and add the check that keeps the contract frozen until the final tag."
+acceptance = [
+  "The annotated tag v1.0.0-rc.1 exists, and the issue links the passing run of Twinseed's six cases.",
+  "CI fails a pull request that changes anything under contract/ while a release candidate is open.",
+]
+
+[[phases.issues]]
+key = "guarantee-review"
+title = "Review the six guarantees and the security policy"
+areas = ["devops", "messages", "app", "fixture"]
+scope = "Check each numbered guarantee against its CI check and each security invariant against the code, before the final tag."
+acceptance = [
+  "Each guarantee in docs/PRODUCT.md names its CI check, and each check has a test with a deliberately broken input.",
+  "SECURITY.md's invariants are each confirmed or corrected.",
+  "pip-audit reports no known vulnerability in either lock file.",
+]
+
+[[phases.issues]]
+key = "conformance-guide"
+title = "Publish the final conformance instructions"
+areas = ["messages", "devops"]
+scope = "Finish the instructions a consumer follows to pin Parcel Desk and prove its conformance, for the v1.0.0 tag."
+acceptance = [
+  "A maintainer following only the instructions pins the tag and its commit, runs the schema test and feeds cases.json to a reader.",
+  "The instructions state the reader rules: ignore unknown fields, deny unknown values in fields that can grant permission.",
+  "They state how a message changes after v1.0.0: additive in a minor release, otherwise a new marker in a major release.",
+]
+
+[[phases.issues]]
+key = "release"
+title = "Tag v1.0.0 with the trio"
+areas = ["devops"]
+scope = "Complete the release checklist and tag v1.0.0 together with Latticevine, Briarhedge and Twinseed."
+acceptance = [
+  "Every item of the release checklist is ticked in the issue.",
+  "The annotated tag v1.0.0 exists, and CHANGELOG.md has its entry.",
+]
+
+[release]
+checklist = [
+  "Every reader in the trio accepts each accepted case in cases.json with an unknown property added at each level, and denies each deny case.",
+  "Every digest in every example matches `^sha256:[0-9a-f]{64}$`.",
+  "Rebuilding the seeded application at the tag gives the receipt example byte for byte, on Python 3.12 and 3.15.",
+  "contract/ at the tag is identical to contract/ at v1.0.0-rc.1.",
+  "The fixture gate passes at the tag: each nickname check fails at the base with a test failure and passes with the reference patch.",
+  "The export of app/ at the tag holds only the application and passes its own tests.",
+  "A clean clone of each trio repository passes against the tag, pinned by tag and commit.",
+  "CHANGELOG.md names each message changed since v0.2.0, and the conformance instructions are published.",
+  "CI is green on the tag's commit and pip-audit reports no known vulnerability.",
+]
+
+[horizons]
+items = [
+  "Sproutmill's environment message, decided by Twinseed, as a minor release.",
+  "Seed checks for Sproutmill's, Glass Canopy's and Rootloom's sample applications, as minor releases.",
+  "App-only tags made with git commit-tree, if a consumer needs history in an agent's checkout.",
+  "A reusable CI action for consumers, if a consumer asks for one.",
+  "An HTTP interface for the application, if a trio or extension demo needs one.",
+  "Splitting the application and the contract into two repositories, if application releases force contract pins to move without a contract change.",
+]
