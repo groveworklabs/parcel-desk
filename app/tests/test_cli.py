@@ -1,23 +1,68 @@
+import json
+import os
 import sqlite3
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from parcel_desk.__main__ import main
+from parcel_desk.db import open_database
+from parcel_desk.orders import get_order
 
 
-def test_help_runs_from_the_module_entry_point() -> None:
-    result = subprocess.run(
-        [sys.executable, "-m", "parcel_desk", "--help"],
+def run(*args: str, database: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "parcel_desk", *args],
         capture_output=True,
         text=True,
         check=False,
+        env={**os.environ, "PARCEL_DESK_DB": str(database)},
     )
+
+
+def assert_one_line_error(result: subprocess.CompletedProcess[str]) -> None:
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr.startswith("parcel_desk: ")
+    assert result.stderr.count("\n") == 1
+
+
+def test_help_runs_from_the_module_entry_point(tmp_path: Path) -> None:
+    result = run("--help", database=tmp_path / "unused.sqlite3")
 
     assert result.returncode == 0
     assert result.stdout.startswith("usage: parcel_desk")
     assert result.stderr == ""
+
+
+def test_order_show_prints_one_order_as_json(shop: Path) -> None:
+    result = run("order", "show", "ord-1003", database=shop)
+
+    assert result.returncode == 0
+    assert result.stderr == ""
+    with open_database(shop) as connection:
+        assert json.loads(result.stdout) == get_order(connection, "ord-1003")
+    assert '"ready_at": "2026-03-29T01:30:00Z"' in result.stdout
+    assert '"ready_at_local": "2026-03-29T02:30:00+01:00"' in result.stdout
+
+
+def test_order_show_refuses_an_unknown_order_in_one_line(shop: Path) -> None:
+    result = run("order", "show", "ord-9999", database=shop)
+
+    assert_one_line_error(result)
+    assert "no order 'ord-9999'" in result.stderr
+
+
+def test_a_database_that_cannot_be_opened_is_reported_in_one_line(
+    tmp_path: Path,
+) -> None:
+    not_a_database = tmp_path / "notes.sqlite3"
+    not_a_database.write_text("not a database\n" * 100, encoding="utf-8")
+
+    assert_one_line_error(run("order", "show", "ord-1003", database=tmp_path))
+    assert_one_line_error(run("order", "show", "ord-1003", database=not_a_database))
 
 
 def test_old_sqlite_stops_the_command_line_with_one_line(
