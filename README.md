@@ -2,7 +2,7 @@
 
 The shared sample shop and message contract for the Grovework Labs projects.
 
-> **Status:** pre-release. The product specification, stack decision and roadmap are written. `v0.1.0` is next, and it starts with the scaffold sub-issue. There is no code yet, and none of the capabilities below is available.
+> **Status:** pre-release. The product specification, stack decision and roadmap are written, and the repository's tooling and CI are in place. The application, contract and fixture come next, toward `v0.1.0`. None of the capabilities below is available yet.
 
 ## Why Parcel Desk?
 

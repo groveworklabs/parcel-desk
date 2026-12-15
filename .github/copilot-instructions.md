@@ -7,4 +7,4 @@ Follow `AGENTS.md` at the repository root. It is the canonical guide for every c
 - Invariants, in full in `AGENTS.md`: 1. released examples append-only, a marker's shape only grows; 2. every field and value in an example; 3. schemas stay open; 4. unknown values never grant permission; 5. digests and timestamps by pattern; 6. checks test only their step, the fixture gate stays strict; 7. the application stands alone; 8. receipts are deterministic; 9. data is synthetic.
 - Branches: `<type>/<issue-number>-<short-kebab-summary>`. Pull request titles: Conventional Commits, with an area as the scope where it fits.
 - Each pull request addresses one sub-issue: `Closes #<number>` from the one that completes it, `Refs #<number>` from an earlier one.
-- Verification commands: none yet; the sub-issue "Scaffold the repository, dev environment and CI" in `v0.1.0` establishes them.
+- Verification commands: `make setup` once, then `make lint` and `make test`. `CONTRIBUTING.md` section 7 lists every target.

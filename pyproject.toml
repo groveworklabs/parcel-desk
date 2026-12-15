@@ -1,0 +1,36 @@
+[project]
+name = "parcel-desk-tooling"
+# Never built or released: this project only holds the tools that check the
+# repository, the contract and the fixture.
+version = "0.0.0"
+description = "Contract and fixture tooling for the Parcel Desk repository."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.pytest]
+strict = true
+junit_family = "xunit2"
+testpaths = ["tests"]
+
+[tool.ruff]
+src = ["app/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DTZ"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["app/src", "app/tests", "tests"]
+mypy_path = ["app/src"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pip-audit>=2.10.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
