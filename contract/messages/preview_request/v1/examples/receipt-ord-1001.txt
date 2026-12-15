@@ -1,0 +1,6 @@
+Parcel Desk collection receipt
+Order: ord-1001
+Location: Quayside Desk (Europe/London)
+Placed: 2026-03-27T16:45:00+00:00
+Ready: 2026-03-28T08:00:00+00:00
+Collected: 2026-03-29T10:15:00+01:00

@@ -1,0 +1,8 @@
+{
+  "message": "checker_response/v1",
+  "verdict": "pass",
+  "patch": "diff --git a/src/parcel_desk/__init__.py b/src/parcel_desk/__init__.py\n--- a/src/parcel_desk/__init__.py\n+++ b/src/parcel_desk/__init__.py\n@@ -1 +1 @@\n-\"\"\"Parcel Desk: a small pickup shop on a single SQLite file.\"\"\"\n+\"\"\"Parcel Desk: a small pickup desk on a single SQLite file.\"\"\"\n",
+  "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356",
+  "evidence_digest": "sha256:fd6d143d2a4fd74956ed72ce86c3253f501ca5ddd562d8401490b97aabbc9931",
+  "test_summary": "3 passed: tests/test_receipts.py"
+}

@@ -1,0 +1,14 @@
+{
+  "message": "preview_request/v1",
+  "project": "parcel-desk",
+  "operation_id": "op-0001",
+  "answer": {
+    "decision": "review",
+    "decision_id": "dec-0001",
+    "policy_revision": "policy-r1",
+    "reason": "Publishing a preview needs a reviewer's approval.",
+    "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356",
+    "review_id": "review-0001",
+    "expires_at": "2026-12-15T10:10:00Z"
+  }
+}

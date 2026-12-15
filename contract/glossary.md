@@ -13,8 +13,8 @@ Every name, order and location in this repository is invented.
 ## How to read this glossary
 
 - Each term is defined once, in the first column of one table below.
-- A term in `code` is spelled as it is in the application's database. The seed file uses the same names.
-- A term in plain words is a concept, or a field of a message. A message's own field names are defined by the project that decides the message (see [Messages](#messages)), and are added here when its schema is recorded.
+- A term in `code` is spelled as it is in the application's database or in a message. The seed file uses the database's names.
+- A term in plain words is a concept, or a field of a message whose schema is not yet recorded. The project that decides a message (see [Messages](#messages)) names its fields, and they are added here, in `code`, when its schema is recorded.
 
 ## Records
 
@@ -35,7 +35,7 @@ The application keeps four tables in one SQLite file.
 | `collected_at` | When the order was collected, as a UTC time, never earlier than when it became ready. |
 | `returns` | The returns: the record that a collected order, or part of it, was brought back. An order is returned at most once. |
 | `returned_at` | When the order came back, as a UTC time: no earlier than its collection, and before its return window closed. |
-| `reason` | Why the order came back, in words. Never blank. |
+| `reason` | Why, in words, never blank. In a return, why the order came back. In a preview request's `answer`, why the gateway decided as it did. |
 | `part` | What came back, when only part of the order did. Absent when the whole order came back. |
 
 ## The shop's other terms
@@ -61,10 +61,11 @@ Each identifier has exactly one role. An identifier is never used for another id
 | Task ID | Twinseed, or a standalone driver | Names one maintenance task. |
 | Run ID | Twinseed, or a standalone driver | Names one independent run of a task. One task may have several runs. |
 | Thread ID | Latticevine | Names one workflow thread. A resumed workflow resumes the same thread. |
-| Operation ID | Latticevine | Names one requested effect, such as writing a preview. **It is the only identifier that controls a retry.** A delivery retry, and the repeated call after an approval, reuse the operation ID, and the writer returns the existing result instead of writing again. |
+| `operation_id` | Latticevine | Names one requested effect, such as writing a preview. **It is the only identifier that controls a retry.** A delivery retry, and the repeated call after an approval, reuse the operation ID, and the writer returns the existing result instead of writing again. |
 | Trace ID | Latticevine | Optional. One trace per attempt, **for inspection only. It never controls a retry.** Two requests with the same trace ID may still be two operations, and a retry with a different trace ID is still the same operation. |
-| Decision ID | Briarhedge | Names one decision about a request, such as a reviewer's approval. It is checked against the current request before the action runs. |
-| Preview ID | The preview writer in use | Names one written preview. The preview listing publishes it with its operation ID and patch digest. |
+| `decision_id` | Briarhedge | Names one decision about a request, such as a reviewer's approval. It is checked against the current request before the action runs. |
+| `review_id` | Briarhedge | Names one pending review of a preview request. Repeating the request while the review is pending returns the same review ID and expiry; after it expires, a new review gets a new ID. It never controls a retry. |
+| `preview_id` | The preview writer in use | Names one written preview. A retry of a completed operation returns the same preview ID. The preview listing publishes it with its operation ID and patch digest. |
 
 ## Messages
 
@@ -72,21 +73,44 @@ Five messages cross a project boundary. This repository records each one's shape
 
 | Term | Decided by | Meaning |
 | :--- | :--- | :--- |
-| Checker response | Briarhedge | A checker's answer to one question about the files as they are now. It carries a verdict, the patch, a test summary, the patch digest and the evidence digest. An unrecognised verdict denies. |
-| Preview request | Briarhedge | A request to write a receipt preview for one exact patch, with the answers to it. |
+| Checker response | Briarhedge | Marker `checker_response/v1`. A checker's answer to one question about the files as they are now: its `verdict`, the `patch` it checked, a `test_summary`, the `patch_digest` and the `evidence_digest`. Only the verdict `pass` grants permission. |
+| Preview request | Briarhedge | Marker `preview_request/v1`. An agent's request to write a receipt preview, naming only a `project` and an `operation_id`, and the gateway's `answer` once it has answered. Only the decision `allow` means the preview was written. |
 | Preview listing | Twinseed | A read-only listing of the previews written, from committed state: each preview's operation ID, preview ID and patch digest. Twinseed reads the listing, never the agent's own response. |
 | Attempt record | Twinseed | One graded attempt at a task. It distinguishes an infrastructure failure from a task failure. |
 | Governance case | Twinseed | The record linking one governed action across projects: its run ID, task ID, operation ID, patch digest, evidence digest, decision ID and outcome. |
+
+## Message fields
+
+Each field is named by the project that decides its message.
+
+| Term | Message | Meaning |
+| :--- | :--- | :--- |
+| `verdict` | Checker response | The checker's answer. **Only `pass` grants permission**: every other verdict, recognised or not, denies. |
+| `pass` | Checker response | The check ran on the files as they are now, and every case passed. |
+| `fail` | Checker response | The check ran on the files as they are now, and a case failed. |
+| `stale` | Checker response | The only report is for other inputs: the files changed after it was written. |
+| `missing` | Checker response | No check has reported on these inputs. |
+| `inconclusive` | Checker response | A check was interrupted or could not decide. It is a listed verdict, not a reserved unknown value, and it denies like every verdict but `pass`. |
+| `patch` | Checker response | The unified diff that was checked, as UTF-8 text. |
+| `test_summary` | Checker response | A summary of the tests for a reviewer to read, at most 4,096 characters. |
+| `project` | Preview request | The project the preview is for. |
+| `answer` | Preview request | The gateway's answer to the request. Absent until it answers. |
+| `decision` | Preview request | The gateway's decision. **Only `allow` means the preview was written**: any other decision, recognised or not, does not. |
+| `allow` | Preview request | The preview is written, on the first dispatch after approval or on a retry of a completed operation. The answer carries `patch_digest` and `preview_id`. |
+| `deny` | Preview request | The request is refused, for example after a rejection or without a current pass. Nothing was written. |
+| `review` | Preview request | The request waits for a reviewer. The answer carries `patch_digest`, `review_id` and `expires_at`. |
+| `policy_revision` | Preview request | The revision of the policy the decision was made under. |
+| `expires_at` | Preview request | When a pending review expires, as a UTC time. |
 
 ## Contract terms
 
 | Term | Meaning |
 | :--- | :--- |
 | Digest | A SHA-256 digest written as `sha256:` and 64 lowercase hexadecimal characters. It has this one form everywhere and is checked by pattern. |
-| Patch digest | The digest of the exact patch a checker returned. |
-| Evidence digest | The digest of what a checker checked: its inputs, the command's version and each case's outcome. A rerun on unchanged files gives the same value. |
-| Version marker | A required field of every message, naming the message and its major version. It changes only when the message changes incompatibly. |
-| Field that can grant permission | A field whose value can allow an action, such as a checker's verdict. Its schema lists the values that grant permission. **A reader denies any value it does not recognise in a field that can grant permission**, and ignores any field it does not recognise. |
+| `patch_digest` | The digest of the exact patch: in a checker response, the SHA-256 of its `patch` as UTF-8 bytes. |
+| `evidence_digest` | The digest of what a checker checked: its inputs, the command's version and each case's outcome. A rerun on unchanged files gives the same value. |
+| `message` | The version marker: a required field of every message, naming the message and its major version as `<message>/v<major>`, such as `checker_response/v1`. It changes only when the message changes incompatibly. |
+| Field that can grant permission | A field whose value can allow an action, such as `verdict` or `decision`. Its schema lists the values that grant permission. **A reader denies any value it does not recognise in a field that can grant permission**, and ignores any field it does not recognise. |
 | Reserved unknown value | A value beginning `x-unknown-`. No schema ever lists one, so a reader must deny it wherever permission is at stake. |
 | Accepted example | An example message that every reader must accept, as published and with an unknown property added at any level. Once released, it is never changed or removed. |
 | Deny example | An example message that sets one field that can grant permission to a reserved unknown value. Every reader must deny it. |

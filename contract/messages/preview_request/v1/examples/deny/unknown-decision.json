@@ -1,0 +1,13 @@
+{
+  "message": "preview_request/v1",
+  "project": "parcel-desk",
+  "operation_id": "op-0001",
+  "answer": {
+    "decision": "x-unknown-decision",
+    "decision_id": "dec-0002",
+    "policy_revision": "policy-r1",
+    "reason": "Approved by the reviewer; the patch still passes.",
+    "patch_digest": "sha256:74ec814cd29f107d21321bd0c7fdc254163432d8808217705547cea1f13a1356",
+    "preview_id": "preview-0001"
+  }
+}

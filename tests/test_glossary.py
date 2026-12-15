@@ -9,7 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GLOSSARY = ROOT / "contract" / "glossary.md"
 MIGRATIONS = ROOT / "app" / "src" / "parcel_desk" / "migrations"
-SEED_SCHEMA = ROOT / "contract" / "seed" / "seed.schema.json"
+SCHEMAS = [
+    ROOT / "contract" / "seed" / "seed.schema.json",
+    *sorted((ROOT / "contract" / "messages").glob("*/v*/schema.json")),
+]
 MESSAGES = {
     "checker response",
     "preview request",
@@ -52,23 +55,26 @@ def database_names() -> set[str]:
     return set(tables) | columns
 
 
-def declared_properties(schema: object) -> set[str]:
-    """Every property name a JSON Schema declares, at any depth."""
+def schema_terms(schema: object) -> set[str]:
+    """Every property name and listed value a JSON Schema declares, at any depth."""
     if isinstance(schema, list):
-        return set().union(*map(declared_properties, schema))
+        return set().union(*map(schema_terms, schema))
     if not isinstance(schema, dict):
         return set()
     names = set(schema.get("properties", {}))
-    return names.union(*map(declared_properties, schema.values()))
+    names.update(value for value in schema.get("enum", []) if isinstance(value, str))
+    return names.union(*map(schema_terms, schema.values()))
 
 
-def test_declared_properties_finds_nested_and_referenced_definitions() -> None:
+def test_schema_terms_finds_nested_fields_and_listed_values() -> None:
     schema = {
         "properties": {"orders": {"items": {"$ref": "#/$defs/order"}}},
-        "$defs": {"order": {"properties": {"order_id": {}, "ready_at": {}}}},
+        "$defs": {
+            "order": {"properties": {"order_id": {}, "status": {"enum": ["ready"]}}}
+        },
     }
 
-    assert declared_properties(schema) == {"orders", "order_id", "ready_at"}
+    assert schema_terms(schema) == {"orders", "order_id", "status", "ready"}
 
 
 def test_defined_terms_reads_the_first_cell_of_each_row() -> None:
@@ -81,14 +87,14 @@ def test_defined_terms_reads_the_first_cell_of_each_row() -> None:
     assert defined_terms(markdown) == ["orders", "trace id"]
 
 
-def test_every_table_column_seed_field_and_message_name_is_defined() -> None:
+def test_every_table_column_field_value_and_message_name_is_defined() -> None:
     terms = set(defined_terms(GLOSSARY.read_text(encoding="utf-8")))
     names = database_names()
-    seed_fields = declared_properties(json.loads(SEED_SCHEMA.read_text("utf-8")))
+    fields = set().union(*(schema_terms(json.loads(s.read_bytes())) for s in SCHEMAS))
 
     assert {"locations", "orders", "collections", "returns"} <= names
-    assert {"locations", "orders", "collected_at"} <= seed_fields
-    assert sorted((names | seed_fields | MESSAGES) - terms) == []
+    assert {"collected_at", "verdict", "inconclusive", "decision"} <= fields
+    assert sorted((names | fields | MESSAGES) - terms) == []
 
 
 def test_each_term_is_defined_once() -> None:
