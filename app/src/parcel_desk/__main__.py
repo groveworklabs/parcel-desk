@@ -8,6 +8,7 @@ import sys
 from parcel_desk import ParcelDeskError
 from parcel_desk.db import open_database, require_sqlite
 from parcel_desk.orders import get_order
+from parcel_desk.receipts import render_receipt
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,6 +24,10 @@ def main(argv: list[str] | None = None) -> int:
     order_commands.required = True
     show = order_commands.add_parser("show", help="print one order as JSON")
     show.add_argument("order_id", metavar="ID")
+    receipt = commands.add_parser(
+        "receipt", help="print a collected order's receipt as UTF-8 text"
+    )
+    receipt.add_argument("order_id", metavar="ID")
 
     try:
         require_sqlite()
@@ -31,11 +36,16 @@ def main(argv: list[str] | None = None) -> int:
             parser.print_help()
             return 0
         with open_database() as connection:
-            output = get_order(connection, args.order_id)
+            if args.command == "receipt":
+                output = render_receipt(connection, args.order_id)
+            else:
+                output = json.dumps(get_order(connection, args.order_id), indent=2)
+                output += "\n"
     except (ParcelDeskError, sqlite3.Error) as error:
         print(f"parcel_desk: {error}", file=sys.stderr)
         return 1
-    print(json.dumps(output, indent=2))
+    # Bytes, so that neither the locale nor PYTHONIOENCODING changes them.
+    sys.stdout.buffer.write(output.encode("utf-8"))
     return 0
 
 
