@@ -107,6 +107,6 @@ The brief's demo breaks three things on purpose, to show that the checks above c
 ## 5. Move your pin
 
 - Read `CHANGELOG.md` before moving. It names every message and marker each release adds or changes.
-- Under one marker, a message only grows: no field is removed, renamed, retyped or made required, and no listed value is removed. An incompatible change gets a new marker, such as `checker_response/v2`.
+- Under one marker, a message only grows: no field is removed, renamed, retyped or made required, and no listed value is removed. An incompatible change gets a new marker, such as `checker_response/v2`. This repository's CI compares each schema with the same marker's schema at the previous tag and fails any pull request that breaks this.
 - **Readers move first.** Move every reader's pin to a release that adds a field or value before any writer starts sending it.
 - Released examples are never changed or removed while their marker is live. This repository's CI fails any pull request that tries.
