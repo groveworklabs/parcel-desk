@@ -158,6 +158,8 @@ The `CI` workflow runs `make lint`, `make test` on Python 3.12 and 3.15, `make b
 
 **The schema test,** `contract/tests`, runs within `make test`. Consumers run it against their pinned copy with only pytest and `jsonschema` installed: `python -m pytest <pinned copy>/contract/tests`. It applies the seven checks of ADR-0001 to every schema and example. List each new example in `contract/cases.json`, under the outcome its folder names, or the test fails.
 
+**The shape comparison,** `tests/test_message_shapes.py`, runs within `make test` but not in consumers' runs. It compares each schema with the same marker's schema at the latest `v*` tag your branch contains. It fails if a property path is removed or renamed, a type changes, a property becomes required (always, or under a condition where it never was) or a listed value is removed. Like the check that released examples stay unchanged, it needs the full history and tags, never a shallow clone.
+
 **The fixture gate** reads each check's JUnit report, never its exit status. At the base, a check must report exactly one test case, failed: an error (such as an application that cannot be imported), a skip, or an empty or missing report fails the gate. With the patch applied, it must report exactly one test case, passed. Change a check or `fixtures/nickname/reference.patch` only so that the gate still holds.
 
 The application's only setting is its database file path, `PARCEL_DESK_DB`; `app/.env.example` shows it. Never commit a real `.env` file.
